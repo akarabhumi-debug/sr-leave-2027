@@ -100,9 +100,6 @@ export function Header({
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-                  Team {employees.length} คน • วันหยุด BOT 2027 • กฎ 50% ครึ่งปีแรก
-                </p>
               </div>
             </div>
           </div>
