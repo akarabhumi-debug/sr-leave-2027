@@ -1,0 +1,298 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import type { LeaveDuration, LeaveRecord, LeaveType } from '@/types/leave';
+import {
+  DAYS_SHORT_TH,
+  LEAVE_TYPE_LIST,
+  LEAVE_TYPES,
+  MONTHS_TH,
+  YEAR,
+} from '@/lib/constants';
+
+export interface PopoverTarget {
+  empId: string;
+  dateStr: string;
+  anchorRect: DOMRect;
+  existing: LeaveRecord | null;
+}
+
+interface LeavePopoverProps {
+  target: PopoverTarget | null;
+  onClose: () => void;
+  onSave: (
+    empId: string,
+    dateStr: string,
+    type: LeaveType,
+    duration: LeaveDuration,
+    remark: string
+  ) => void;
+  onDelete: (empId: string, dateStr: string) => void;
+}
+
+const DURATION_OPTIONS: { value: LeaveDuration; label: string }[] = [
+  { value: 'FULL', label: 'เต็มวัน (1.0)' },
+  { value: 'AM', label: 'เช้า (0.5)' },
+  { value: 'PM', label: 'บ่าย (0.5)' },
+];
+
+export function LeavePopover({
+  target,
+  onClose,
+  onSave,
+  onDelete,
+}: LeavePopoverProps) {
+  const [type, setType] = useState<LeaveType>('V');
+  const [duration, setDuration] = useState<LeaveDuration>('FULL');
+  const [remark, setRemark] = useState('');
+  const [desktopPos, setDesktopPos] = useState<{ left: number; top: number } | null>(
+    null
+  );
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!target) return;
+    setType(target.existing?.type ?? 'V');
+    setDuration(target.existing?.duration ?? 'FULL');
+    setRemark(target.existing?.remark ?? '');
+
+    if (typeof window !== 'undefined' && window.innerWidth >= 640) {
+      const rect = target.anchorRect;
+      const popW = 288;
+      const popH = 310;
+      let left = rect.left + rect.width / 2 - popW / 2;
+      let top = rect.bottom + 8;
+
+      if (left + popW > window.innerWidth - 12) {
+        left = window.innerWidth - popW - 12;
+      }
+      if (left < 12) left = 12;
+      if (top + popH > window.innerHeight - 12) {
+        top = rect.top - popH - 8;
+      }
+      if (top < 12) top = 12;
+
+      setDesktopPos({ left, top });
+    } else {
+      setDesktopPos(null);
+    }
+  }, [target]);
+
+  useEffect(() => {
+    if (!target) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target as Node)
+      ) {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, [target, onClose]);
+
+  if (!target) return null;
+
+  const [, mStr, dStr] = target.dateStr.split('-');
+  const mIdx = parseInt(mStr, 10) - 1;
+  const dNum = parseInt(dStr, 10);
+  const dow = new Date(YEAR, mIdx, dNum).getDay();
+  const dateLabel = `${DAYS_SHORT_TH[dow]} ${dNum} ${MONTHS_TH[mIdx]} ${YEAR}`;
+
+  return (
+    <>
+      {/* Mobile Backdrop */}
+      <div
+        id="popoverBackdrop"
+        onClick={onClose}
+        className="sm:hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[1px]"
+      />
+
+      {/* Mini Popover (desktop) / Bottom Sheet (mobile) */}
+      <div
+        id="miniPopover"
+        ref={popoverRef}
+        onClick={(e) => e.stopPropagation()}
+        style={
+          desktopPos
+            ? { left: `${desktopPos.left}px`, top: `${desktopPos.top}px` }
+            : undefined
+        }
+        className="fixed z-50 w-full sm:w-72 inset-x-0 bottom-0 sm:inset-auto bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl sm:shadow-xl border-t sm:border border-slate-200 p-5 pb-7 sm:p-3.5 animate-pop mobile-bottom-sheet"
+      >
+        {/* Mobile drag handle */}
+        <div className="sm:hidden w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3" />
+
+        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-2.5">
+          <div>
+            <div
+              id="popEmpName"
+              className="text-base sm:text-sm font-bold text-slate-900 font-mono"
+            >
+              {target.empId}
+            </div>
+            <div id="popDateLabel" className="text-xs text-slate-500">
+              {dateLabel}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="ปิดหน้าต่าง"
+            className="p-1.5 sm:p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-5 h-5 sm:w-4 sm:h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* Duration Toggle */}
+        <div className="mb-3">
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            ระยะเวลา
+          </label>
+          <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+            {DURATION_OPTIONS.map((opt) => {
+              const active = duration === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setDuration(opt.value)}
+                  className={`py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold transition-all ${
+                    active
+                      ? 'bg-white text-indigo-700 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Leave Type Grid */}
+        <div className="mb-3">
+          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+            ประเภทการลา
+          </label>
+          <div className="grid grid-cols-5 gap-1.5">
+            {LEAVE_TYPE_LIST.map((code) => {
+              const meta = LEAVE_TYPES[code];
+              const active = type === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setType(code)}
+                  className={`py-2.5 sm:py-2 rounded-xl border text-center transition-all ${
+                    active
+                      ? `${meta.active} shadow-sm`
+                      : `${meta.bg} ${meta.text} ${meta.border} hover:opacity-90`
+                  }`}
+                >
+                  <div className="font-bold text-xs">{meta.code}</div>
+                  <div className="text-[10px] sm:text-[9px] leading-tight">
+                    {meta.shortTh}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Remark */}
+        <div className="mb-4 sm:mb-3">
+          <label
+            htmlFor="popRemark"
+            className="block text-[11px] font-semibold text-slate-500 mb-1"
+          >
+            Remark (หมายเหตุ)
+          </label>
+          <input
+            id="popRemark"
+            type="text"
+            value={remark}
+            onChange={(e) => setRemark(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onSave(
+                  target.empId,
+                  target.dateStr,
+                  type,
+                  duration,
+                  remark.trim()
+                );
+              }
+            }}
+            placeholder="เช่น ธุระส่วนตัว / ลาครึ่งเช้า"
+            className="w-full px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs rounded-xl sm:rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+          />
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center justify-between gap-2 pt-1">
+          {target.existing && (
+            <button
+              id="popDeleteBtn"
+              type="button"
+              onClick={() => onDelete(target.empId, target.dateStr)}
+              className="px-3 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors"
+            >
+              ลบวันลา
+            </button>
+          )}
+          <div className="flex items-center gap-2 sm:gap-1.5 ml-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3.5 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+            >
+              ยกเลิก
+            </button>
+            <button
+              id="popSaveBtn"
+              type="button"
+              onClick={() =>
+                onSave(
+                  target.empId,
+                  target.dateStr,
+                  type,
+                  duration,
+                  remark.trim()
+                )
+              }
+              className="px-5 py-2.5 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+            >
+              บันทึก
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

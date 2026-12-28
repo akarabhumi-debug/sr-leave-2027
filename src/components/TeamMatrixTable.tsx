@@ -1,0 +1,313 @@
+'use client';
+
+import React from 'react';
+import type { BotHolidayMap, Employee, LeaveDataMap } from '@/types/leave';
+import { DAYS_SHORT_TH, LEAVE_TYPES, YEAR } from '@/lib/constants';
+import {
+  daysInMonth,
+  durationWeight,
+  formatDayCount,
+  getEmpStats,
+  getGroupedEmployees,
+  getHolidayName,
+  toDateStr,
+} from '@/lib/leave-utils';
+
+interface TeamMatrixTableProps {
+  employees: Employee[];
+  currentMonth: number;
+  currentUserId: string | null;
+  leaveData: LeaveDataMap;
+  holidays: BotHolidayMap;
+  onCellClick: (
+    empId: string,
+    dateStr: string,
+    anchorRect: DOMRect
+  ) => void;
+}
+
+export function TeamMatrixTable({
+  employees,
+  currentMonth,
+  currentUserId,
+  leaveData,
+  holidays,
+  onCellClick,
+}: TeamMatrixTableProps) {
+  const groups = getGroupedEmployees(employees);
+  const totalDays = daysInMonth(YEAR, currentMonth);
+  const totalCols = totalDays + 3; // ID + Rest + Days + Month Total
+
+  const dayList = Array.from({ length: totalDays }, (_, idx) => {
+    const d = idx + 1;
+    const dow = new Date(YEAR, currentMonth, d).getDay();
+    const wk = dow === 0 || dow === 6;
+    const dateStr = toDateStr(YEAR, currentMonth, d);
+    const holiday = getHolidayName(holidays, dateStr);
+    return { d, dow, wk, dateStr, holiday };
+  });
+
+  // Compute daily headcounts across all displayed employees
+  const dailyHeadcount = new Array<number>(totalDays + 1).fill(0);
+  for (const emp of employees) {
+    const recs = leaveData[emp.id] ?? {};
+    for (const dayInfo of dayList) {
+      if (dayInfo.holiday || dayInfo.wk) continue;
+      if (recs[dayInfo.dateStr]) {
+        dailyHeadcount[dayInfo.d]++;
+      }
+    }
+  }
+
+  const totalMonthHeadcount = dailyHeadcount.reduce((acc, n) => acc + n, 0);
+
+  return (
+    <table id="matrixTable" className="w-full border-collapse text-xs select-none">
+      <thead>
+        <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
+          <th className="sticky left-0 z-20 bg-slate-50 sticky-col-shadow text-left px-2.5 sm:px-3 py-2.5 min-w-[105px] sm:min-w-[140px] font-semibold border-r border-slate-200">
+            รหัสพนักงาน
+          </th>
+          <th
+            className="text-center px-1.5 sm:px-2 py-2.5 min-w-[52px] sm:min-w-[60px] font-semibold border-r border-slate-200 bg-slate-50"
+            title="วันลาพักร้อนคงเหลือทั้งปี"
+          >
+            คงเหลือ
+            <br />
+            <span className="text-[10px] font-normal text-slate-400">(Rest)</span>
+          </th>
+          {dayList.map(({ d, dow, wk, holiday }) => {
+            let thClass = 'bg-slate-50 text-slate-700';
+            if (holiday) thClass = 'bg-rose-50 text-rose-700';
+            else if (wk) thClass = 'bg-slate-100 text-slate-400';
+
+            return (
+              <th
+                key={d}
+                className={`text-center px-1 py-2 min-w-[34px] sm:min-w-[36px] border-r border-slate-200/80 ${thClass}`}
+                title={holiday ?? undefined}
+              >
+                <div className="font-bold text-[11px] leading-tight">{d}</div>
+                <div className="text-[10px] font-medium opacity-80 leading-tight">
+                  {DAYS_SHORT_TH[dow]}
+                </div>
+              </th>
+            );
+          })}
+          <th className="text-center px-2 py-2.5 min-w-[56px] font-semibold bg-slate-50 text-slate-600">
+            รวมเดือนนี้
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((group) => (
+          <React.Fragment key={group.team}>
+            {/* Team Divider Header Row */}
+            <tr className={`${group.meta.rowBg} border-y border-slate-200`}>
+              <td colSpan={totalCols} className="px-3 py-1.5">
+                <div className="sticky left-3 inline-flex items-center gap-2">
+                  <span
+                    className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${group.meta.badge}`}
+                  >
+                    {group.meta.label}
+                  </span>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    {group.members.length} คน
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            {group.members.map((emp) => {
+              const stats = getEmpStats(emp, leaveData, holidays);
+              const recs = leaveData[emp.id] ?? {};
+              const isMe = emp.id === currentUserId;
+              let monthSum = 0;
+
+              for (const dayInfo of dayList) {
+                if (dayInfo.holiday || dayInfo.wk) continue;
+                const entry = recs[dayInfo.dateStr];
+                if (entry) {
+                  monthSum += durationWeight(entry.duration);
+                }
+              }
+
+              const rowBg = isMe
+                ? 'bg-indigo-50/70'
+                : 'bg-white hover:bg-slate-50/60';
+              const stickyBg = isMe
+                ? 'bg-indigo-50 border-l-4 border-l-indigo-600'
+                : 'bg-white';
+
+              return (
+                <tr
+                  key={emp.id}
+                  className={`border-b border-slate-100 ${rowBg} transition-colors`}
+                >
+                  <td
+                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-slate-200`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`font-mono font-bold text-xs ${
+                          isMe ? 'text-indigo-900' : 'text-slate-800'
+                        }`}
+                      >
+                        {emp.id}
+                      </span>
+                      {isMe && (
+                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">
+                          คุณ
+                        </span>
+                      )}
+                    </div>
+                  </td>
+
+                  <td
+                    className={`text-center px-1.5 py-2 border-r border-slate-200 font-semibold ${
+                      stats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+                    }`}
+                  >
+                    {formatDayCount(stats.restV)}
+                    <span className="text-[10px] font-normal text-slate-400">
+                      /{stats.eligible}
+                    </span>
+                  </td>
+
+                  {dayList.map(({ d, wk, dateStr, holiday }) => {
+                    if (holiday) {
+                      return (
+                        <td
+                          key={d}
+                          className="text-center p-0.5 border-r border-slate-100 bg-rose-50/70 text-rose-400 text-[9px] font-bold"
+                          title={holiday}
+                        >
+                          BOT
+                        </td>
+                      );
+                    }
+                    if (wk) {
+                      return (
+                        <td
+                          key={d}
+                          className="border-r border-slate-100 bg-slate-100/70"
+                        />
+                      );
+                    }
+
+                    const entry = recs[dateStr];
+                    const editClass = isMe ? 'editable-cell' : 'readonly-cell';
+
+                    if (entry) {
+                      const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
+                      const halfTag = entry.duration === 'FULL' ? '' : '.5';
+                      const tip = `${meta.label}${
+                        entry.duration !== 'FULL' ? ` (${entry.duration})` : ''
+                      }${entry.remark ? ` — ${entry.remark}` : ''}`;
+
+                      return (
+                        <td
+                          key={d}
+                          title={tip}
+                          onClick={(e) => {
+                            if (!isMe) return;
+                            e.stopPropagation();
+                            onCellClick(
+                              emp.id,
+                              dateStr,
+                              e.currentTarget.getBoundingClientRect()
+                            );
+                          }}
+                          className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100`}
+                        >
+                          <div
+                            className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold ${meta.bg} ${meta.text} ${meta.border}`}
+                          >
+                            {meta.code}
+                            {halfTag}
+                          </div>
+                        </td>
+                      );
+                    }
+
+                    return (
+                      <td
+                        key={d}
+                        onClick={(e) => {
+                          if (!isMe) return;
+                          e.stopPropagation();
+                          onCellClick(
+                            emp.id,
+                            dateStr,
+                            e.currentTarget.getBoundingClientRect()
+                          );
+                        }}
+                        className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100`}
+                      >
+                        <div className="mx-auto w-7 h-6 rounded-md" />
+                      </td>
+                    );
+                  })}
+
+                  <td
+                    className={`text-center px-2 py-2 font-bold ${
+                      monthSum > 0 ? 'text-indigo-700' : 'text-slate-300'
+                    }`}
+                  >
+                    {monthSum > 0 ? formatDayCount(monthSum) : '-'}
+                  </td>
+                </tr>
+              );
+            })}
+          </React.Fragment>
+        ))}
+
+        {/* Daily Headcount Footer Row (No red threshold warning per business rules) */}
+        <tr className="bg-slate-50 border-t-2 border-slate-200 font-semibold">
+          <td className="sticky left-0 z-10 bg-slate-50 sticky-col-shadow px-3 py-2.5 text-slate-700 border-r border-slate-200">
+            รวมคนหยุด/วัน
+          </td>
+          <td className="text-center px-1.5 py-2.5 border-r border-slate-200 text-slate-400 text-[10px]">
+            {employees.length} คน
+          </td>
+          {dayList.map(({ d, wk, holiday }) => {
+            const cnt = dailyHeadcount[d];
+            if (holiday) {
+              return (
+                <td
+                  key={d}
+                  className="text-center py-2 border-r border-slate-200/60 bg-rose-50/70 text-rose-300"
+                >
+                  -
+                </td>
+              );
+            }
+            if (wk) {
+              return (
+                <td
+                  key={d}
+                  className="text-center py-2 border-r border-slate-200/60 bg-slate-100/70 text-slate-300"
+                >
+                  -
+                </td>
+              );
+            }
+            return (
+              <td
+                key={d}
+                className={`text-center py-2 border-r border-slate-200/60 ${
+                  cnt > 0 ? 'text-indigo-700 font-bold' : 'text-slate-300'
+                }`}
+              >
+                {cnt > 0 ? cnt : '-'}
+              </td>
+            );
+          })}
+          <td className="text-center px-2 py-2.5 text-slate-700 font-bold">
+            {totalMonthHeadcount}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}

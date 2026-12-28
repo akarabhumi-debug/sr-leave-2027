@@ -1,0 +1,340 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import type {
+  BotHolidayMap,
+  Employee,
+  LeaveDataMap,
+  LeaveDuration,
+  LeaveType,
+} from '@/types/leave';
+import { LEAVE_TYPE_LIST, LEAVE_TYPES, YEAR } from '@/lib/constants';
+import {
+  durationWeight,
+  formatDayCount,
+  getEmpStats,
+  getWorkingDatesInRange,
+  toDateStr,
+} from '@/lib/leave-utils';
+
+interface QuickRangeModalProps {
+  isOpen: boolean;
+  currentMonth: number;
+  currentUser: Employee | null;
+  leaveData: LeaveDataMap;
+  holidays: BotHolidayMap;
+  onClose: () => void;
+  onSubmit: (
+    dates: string[],
+    type: LeaveType,
+    duration: LeaveDuration,
+    remark: string
+  ) => void;
+}
+
+export function QuickRangeModal({
+  isOpen,
+  currentMonth,
+  currentUser,
+  leaveData,
+  holidays,
+  onClose,
+  onSubmit,
+}: QuickRangeModalProps) {
+  const [startDate, setStartDate] = useState(`${YEAR}-01-01`);
+  const [endDate, setEndDate] = useState(`${YEAR}-01-01`);
+  const [type, setType] = useState<LeaveType>('V');
+  const [duration, setDuration] = useState<LeaveDuration>('FULL');
+  const [remark, setRemark] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      const defaultStart = toDateStr(YEAR, currentMonth, 1);
+      setStartDate(defaultStart);
+      setEndDate(defaultStart);
+      setType('V');
+      setDuration('FULL');
+      setRemark('');
+    }
+  }, [isOpen, currentMonth]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  const workingDates = useMemo(
+    () => getWorkingDatesInRange(startDate, endDate, holidays),
+    [startDate, endDate, holidays]
+  );
+
+  const preview = useMemo(() => {
+    const totalDays = workingDates.length * durationWeight(duration);
+    if (!currentUser) {
+      return { totalDays, projectedRest: null, eligible: 0 };
+    }
+    const stats = getEmpStats(currentUser, leaveData, holidays);
+    if (type !== 'V') {
+      return { totalDays, projectedRest: null, eligible: stats.eligible };
+    }
+    let existingV = 0;
+    const userRecs = leaveData[currentUser.id] ?? {};
+    for (const dStr of workingDates) {
+      const ex = userRecs[dStr];
+      if (ex && ex.type === 'V') {
+        existingV += durationWeight(ex.duration);
+      }
+    }
+    const projectedRest = stats.restV - (totalDays - existingV);
+    return { totalDays, projectedRest, eligible: stats.eligible };
+  }, [workingDates, duration, type, currentUser, leaveData, holidays]);
+
+  if (!isOpen || !currentUser) return null;
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (workingDates.length === 0) return;
+    onSubmit(workingDates, type, duration, remark.trim());
+  };
+
+  return (
+    <div
+      id="rangeModal"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rangeModalTitle"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-pop"
+      >
+        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3
+              id="rangeModalTitle"
+              className="text-base font-bold text-slate-900"
+            >
+              ลงวันหยุดต่อเนื่อง (Quick Range)
+            </h3>
+            <p className="text-xs text-slate-500">
+              ระบบจะข้ามวันเสาร์-อาทิตย์ และวันหยุด BOT ให้อัตโนมัติ
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="ปิดหน้าต่าง"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <form onSubmit={handleFormSubmit} className="p-5 space-y-4">
+          {/* Employee (Locked to logged-in user) */}
+          <div>
+            <label
+              htmlFor="rangeEmp"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
+              รหัสพนักงาน (ล็อกตามผู้ใช้งานที่ล็อกอิน)
+            </label>
+            <select
+              id="rangeEmp"
+              value={currentUser.id}
+              disabled
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-100 text-slate-700 font-mono font-semibold cursor-not-allowed"
+            >
+              <option value={currentUser.id}>
+                {currentUser.id} — {currentUser.team} (สิทธิ์{' '}
+                {currentUser.quota_2027} วัน)
+              </option>
+            </select>
+          </div>
+
+          {/* Leave Type & Duration */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="rangeType"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                ประเภทการลา
+              </label>
+              <select
+                id="rangeType"
+                value={type}
+                onChange={(e) => setType(e.target.value as LeaveType)}
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              >
+                {LEAVE_TYPE_LIST.map((code) => (
+                  <option key={code} value={code}>
+                    {LEAVE_TYPES[code].optionLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="rangeDuration"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                ระยะเวลาต่อวัน
+              </label>
+              <select
+                id="rangeDuration"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value as LeaveDuration)}
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              >
+                <option value="FULL">เต็มวัน (1.0 วัน)</option>
+                <option value="AM">ครึ่งเช้า (0.5 วัน)</option>
+                <option value="PM">ครึ่งบ่าย (0.5 วัน)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Date Range */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="rangeStart"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                ตั้งแต่วันที่
+              </label>
+              <input
+                id="rangeStart"
+                type="date"
+                min={`${YEAR}-01-01`}
+                max={`${YEAR}-12-31`}
+                value={startDate}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setStartDate(val);
+                  if (val && endDate && val > endDate) {
+                    setEndDate(val);
+                  }
+                }}
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="rangeEnd"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
+                ถึงวันที่
+              </label>
+              <input
+                id="rangeEnd"
+                type="date"
+                min={`${YEAR}-01-01`}
+                max={`${YEAR}-12-31`}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Remark */}
+          <div>
+            <label
+              htmlFor="rangeRemark"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
+              Remark (หมายเหตุ)
+            </label>
+            <input
+              id="rangeRemark"
+              type="text"
+              value={remark}
+              onChange={(e) => setRemark(e.target.value)}
+              placeholder="ระบุเหตุผลเพิ่มเติม (ถ้ามี)"
+              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+            />
+          </div>
+
+          {/* Live Calculation Preview */}
+          <div
+            id="rangePreviewBox"
+            className="rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-900 space-y-1"
+          >
+            {workingDates.length === 0 ? (
+              <div className="text-rose-600 font-medium">
+                ไม่มีวันทำงานในช่วงวันที่ที่เลือก (อาจตรงกับเสาร์-อาทิตย์ หรือวันหยุด
+                BOT)
+              </div>
+            ) : (
+              <>
+                <div>
+                  จำนวนวันทำงานที่นับจริง:{' '}
+                  <strong>
+                    {workingDates.length} วัน ({formatDayCount(preview.totalDays)}{' '}
+                    วันลา)
+                  </strong>
+                </div>
+                {preview.projectedRest !== null && (
+                  <div>
+                    พักร้อนคงเหลือหลังลงรายการ:{' '}
+                    <strong
+                      className={
+                        preview.projectedRest < 0
+                          ? 'text-rose-600'
+                          : 'text-emerald-700'
+                      }
+                    >
+                      {formatDayCount(preview.projectedRest)} /{' '}
+                      {preview.eligible} วัน
+                    </strong>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Buttons */}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100"
+            >
+              ยกเลิก
+            </button>
+            <button
+              id="rangeSubmitBtn"
+              type="submit"
+              disabled={workingDates.length === 0}
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              ยืนยันลงวันหยุด
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

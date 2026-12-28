@@ -1,0 +1,353 @@
+'use client';
+
+import React from 'react';
+import type {
+  BotHolidayMap,
+  Employee,
+  LeaveDataMap,
+  LeaveRecord,
+  TeamFilter,
+  TeamName,
+} from '@/types/leave';
+import {
+  DAYS_SHORT_TH,
+  LEAVE_TYPES,
+  MONTHS_SHORT_TH,
+  MONTHS_TH,
+  TEAM_META,
+  YEAR,
+} from '@/lib/constants';
+import {
+  daysInMonth,
+  formatDayCount,
+  getEmpStats,
+  getHolidayName,
+  isWeekend,
+  pad2,
+  toDateStr,
+} from '@/lib/leave-utils';
+
+interface MobilePersonalCalendarProps {
+  allEmployees: Employee[];
+  filteredEmployees: Employee[];
+  currentMonth: number;
+  currentUserId: string | null;
+  teamFilter: TeamFilter;
+  leaveData: LeaveDataMap;
+  holidays: BotHolidayMap;
+  onCellClick: (
+    empId: string,
+    dateStr: string,
+    anchorRect: DOMRect
+  ) => void;
+}
+
+interface DailyTeamItem {
+  empId: string;
+  team: TeamName;
+  entry: LeaveRecord;
+}
+
+export function MobilePersonalCalendar({
+  allEmployees,
+  filteredEmployees,
+  currentMonth,
+  currentUserId,
+  teamFilter,
+  leaveData,
+  holidays,
+  onCellClick,
+}: MobilePersonalCalendarProps) {
+  const totalDays = daysInMonth(YEAR, currentMonth);
+  const firstDow = new Date(YEAR, currentMonth, 1).getDay();
+  const myEmp = allEmployees.find((e) => e.id === currentUserId) ?? null;
+  const myStats = myEmp ? getEmpStats(myEmp, leaveData, holidays) : null;
+  const myRecords = currentUserId ? leaveData[currentUserId] ?? {} : {};
+
+  // Group daily leaves within the current team filter
+  const dailyTeam: Record<number, DailyTeamItem[]> = {};
+  for (const emp of filteredEmployees) {
+    const recs = leaveData[emp.id] ?? {};
+    for (let d = 1; d <= totalDays; d++) {
+      const dStr = toDateStr(YEAR, currentMonth, d);
+      const entry = recs[dStr];
+      if (
+        entry &&
+        !isWeekend(YEAR, currentMonth, d) &&
+        !getHolidayName(holidays, dStr)
+      ) {
+        if (!dailyTeam[d]) dailyTeam[d] = [];
+        dailyTeam[d].push({ empId: emp.id, team: emp.team, entry });
+      }
+    }
+  }
+
+  const activeDays = Object.keys(dailyTeam)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const teamScopeText = teamFilter === 'ALL' ? 'ทั้งทีม' : teamFilter;
+  const monthPrefix = `${YEAR}-${pad2(currentMonth + 1)}-`;
+  const monthHolidays = Object.entries(holidays)
+    .filter(([dt]) => dt.startsWith(monthPrefix))
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  return (
+    <div id="mobileCalendarWrapper" className="md:hidden p-3 space-y-4">
+      {/* Logged-in User Quick Status Card */}
+      {myEmp && myStats && (
+        <div className="rounded-xl bg-indigo-50/90 border border-indigo-200 p-3 flex items-center justify-between gap-2">
+          <div>
+            <div className="text-[11px] text-indigo-600 font-medium">
+              แตะที่วันทำงานเพื่อลง/แก้ไขวันลา
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-sm font-bold text-indigo-950 font-mono">
+                รหัส {myEmp.id}
+              </span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${
+                  TEAM_META[myEmp.team].badge
+                }`}
+              >
+                {TEAM_META[myEmp.team].label}
+              </span>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] text-indigo-600 font-medium">
+              พักร้อนคงเหลือ
+            </div>
+            <div
+              className={`text-base font-bold ${
+                myStats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+              }`}
+            >
+              {formatDayCount(myStats.restV)}
+              <span className="text-xs font-normal text-slate-500">
+                /{myStats.eligible} วัน
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 7-Column Personal Calendar Grid */}
+      <div>
+        <div className="grid grid-cols-7 gap-1 mb-1 text-center text-[11px] font-semibold">
+          {DAYS_SHORT_TH.map((dLabel, idx) => (
+            <div
+              key={dLabel}
+              className={`py-1 ${
+                idx === 0
+                  ? 'text-rose-500'
+                  : idx === 6
+                    ? 'text-slate-500'
+                    : 'text-slate-600'
+              }`}
+            >
+              {dLabel}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-1">
+          {Array.from({ length: firstDow }, (_, idx) => (
+            <div key={`pad-${idx}`} className="h-14 rounded-xl bg-slate-50/50" />
+          ))}
+
+          {Array.from({ length: totalDays }, (_, idx) => {
+            const d = idx + 1;
+            const wk = isWeekend(YEAR, currentMonth, d);
+            const dateStr = toDateStr(YEAR, currentMonth, d);
+            const holiday = getHolidayName(holidays, dateStr);
+            const myEntry = myRecords[dateStr];
+            const teamOff = dailyTeam[d] ?? [];
+
+            if (holiday) {
+              return (
+                <div
+                  key={d}
+                  className="h-14 rounded-xl bg-rose-50 border border-rose-200/80 p-1 flex flex-col items-center justify-between"
+                  title={holiday}
+                >
+                  <span className="text-[11px] font-bold text-rose-600 leading-none">
+                    {d}
+                  </span>
+                  <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-rose-100 text-rose-600 leading-none">
+                    BOT
+                  </span>
+                </div>
+              );
+            }
+
+            if (wk) {
+              return (
+                <div
+                  key={d}
+                  className="h-14 rounded-xl bg-slate-100/80 border border-slate-200/50 p-1 flex flex-col items-center justify-start"
+                >
+                  <span className="text-[11px] font-medium text-slate-400 leading-none">
+                    {d}
+                  </span>
+                </div>
+              );
+            }
+
+            const meta = myEntry
+              ? LEAVE_TYPES[myEntry.type] ?? LEAVE_TYPES.V
+              : null;
+            const halfTag = myEntry && myEntry.duration !== 'FULL' ? '.5' : '';
+            const cellBg =
+              myEntry && meta
+                ? `${meta.bg} ${meta.border}`
+                : 'bg-white border-slate-200 active:bg-indigo-50';
+
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={(e) => {
+                  if (!currentUserId) return;
+                  e.stopPropagation();
+                  onCellClick(
+                    currentUserId,
+                    dateStr,
+                    e.currentTarget.getBoundingClientRect()
+                  );
+                }}
+                className={`day-cell h-14 rounded-xl border ${cellBg} p-1 flex flex-col items-center justify-between transition-all text-center`}
+              >
+                <span
+                  className={`text-[11px] font-bold ${
+                    myEntry && meta ? meta.text : 'text-slate-700'
+                  } leading-none`}
+                >
+                  {d}
+                </span>
+                {myEntry && meta ? (
+                  <span
+                    className={`text-[10px] font-extrabold ${meta.text} leading-none`}
+                  >
+                    {meta.code}
+                    {halfTag}
+                  </span>
+                ) : (
+                  <span className="text-[9px] text-slate-300 leading-none">
+                    -
+                  </span>
+                )}
+                <span
+                  className={`text-[9px] leading-none ${
+                    teamOff.length > 0
+                      ? 'text-indigo-600 font-semibold'
+                      : 'text-transparent'
+                  }`}
+                >
+                  {teamOff.length > 0 ? `${teamOff.length} คน` : '.'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Team Leave List for This Month (Grouped by Date) */}
+      <div className="pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xs font-bold text-slate-800">
+            รายการวันลา{teamScopeText} ({MONTHS_TH[currentMonth]} {YEAR})
+          </h3>
+          <span className="text-[11px] text-slate-500">
+            {activeDays.length} วันที่มีคนลา
+          </span>
+        </div>
+
+        {activeDays.length === 0 ? (
+          <div className="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            ยังไม่มีรายการวันลาในเดือนนี้
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {activeDays.map((d) => {
+              const dow = new Date(YEAR, currentMonth, d).getDay();
+              const list = dailyTeam[d];
+              return (
+                <div
+                  key={d}
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5"
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-bold text-slate-800">
+                      {DAYS_SHORT_TH[dow]} {d} {MONTHS_SHORT_TH[currentMonth]}{' '}
+                      {YEAR}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                      {list.length} คน
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {list.map(({ empId, team, entry }) => {
+                      const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
+                      const tMeta = TEAM_META[team];
+                      const isMe = empId === currentUserId;
+                      const durLabel =
+                        entry.duration === 'FULL' ? '' : ` (${entry.duration})`;
+
+                      return (
+                        <span
+                          key={empId}
+                          title={entry.remark || undefined}
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] ${meta.bg} ${meta.text} ${meta.border} ${
+                            isMe ? 'ring-2 ring-indigo-500/40 font-bold' : ''
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${tMeta.dot}`}
+                          />
+                          <span className="font-mono">{empId}</span>
+                          <span className="text-[9px] opacity-75">
+                            ({tMeta.label})
+                          </span>
+                          <span className="font-bold">
+                            {meta.code}
+                            {durLabel}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* BOT Holidays in this month */}
+        {monthHolidays.length > 0 && (
+          <div className="mt-3 pt-2.5 border-t border-slate-100">
+            <div className="text-[11px] font-bold text-rose-700 mb-1.5">
+              วันหยุด BOT ประจำเดือน{MONTHS_TH[currentMonth]}
+            </div>
+            <div className="space-y-1">
+              {monthHolidays.map(([dt, name]) => {
+                const dNum = parseInt(dt.split('-')[2], 10);
+                return (
+                  <div
+                    key={dt}
+                    className="text-[11px] text-rose-700 bg-rose-50/70 border border-rose-100 rounded-lg px-2.5 py-1.5"
+                  >
+                    <span className="font-bold">
+                      {dNum} {MONTHS_SHORT_TH[currentMonth]}:
+                    </span>{' '}
+                    {name}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
