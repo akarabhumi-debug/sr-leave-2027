@@ -33,6 +33,9 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID?.trim() ?? '',
 };
 
+const firebaseDatabaseId =
+  process.env.NEXT_PUBLIC_FIREBASE_DATABASE_ID?.trim() ?? '';
+
 export const isFirebaseConfigured: boolean =
   Boolean(firebaseConfig.apiKey) &&
   Boolean(firebaseConfig.projectId) &&
@@ -49,7 +52,9 @@ export function getFirebaseDb(): Firestore | null {
     appInstance = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
   }
   if (!dbInstance) {
-    dbInstance = getFirestore(appInstance);
+    dbInstance = firebaseDatabaseId
+      ? getFirestore(appInstance, firebaseDatabaseId)
+      : getFirestore(appInstance);
   }
   return dbInstance;
 }
