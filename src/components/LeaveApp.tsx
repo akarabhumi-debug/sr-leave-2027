@@ -43,6 +43,7 @@ import { TeamMatrixTable } from '@/components/TeamMatrixTable';
 import { AnnualSummaryView } from '@/components/AnnualSummaryView';
 import { LeavePopover, type PopoverTarget } from '@/components/LeavePopover';
 import { QuickRangeModal } from '@/components/QuickRangeModal';
+import { CalendarSyncModal } from '@/components/CalendarSyncModal';
 import { ToastContainer } from '@/components/ToastContainer';
 
 export function LeaveApp() {
@@ -64,6 +65,7 @@ export function LeaveApp() {
   // Popover, Modal, Toasts
   const [popoverTarget, setPopoverTarget] = useState<PopoverTarget | null>(null);
   const [rangeModalOpen, setRangeModalOpen] = useState(false);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toastSeq = useRef(0);
 
@@ -194,6 +196,7 @@ export function LeaveApp() {
     setCurrentUserId(null);
     setPopoverTarget(null);
     setRangeModalOpen(false);
+    setSyncModalOpen(false);
     try {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
@@ -507,6 +510,11 @@ export function LeaveApp() {
           setPopoverTarget(null);
           setRangeModalOpen(true);
         }}
+        onOpenSyncModal={() => {
+          if (!currentUserId) return;
+          setPopoverTarget(null);
+          setSyncModalOpen(true);
+        }}
         onExportExcel={handleExportExcel}
         onSwitchTab={handleSwitchTab}
         onChangeMonth={handleChangeMonth}
@@ -668,6 +676,14 @@ export function LeaveApp() {
         holidays={BOT_HOLIDAYS_2027}
         onClose={() => setRangeModalOpen(false)}
         onSubmit={handleSubmitRange}
+      />
+
+      <CalendarSyncModal
+        isOpen={syncModalOpen}
+        currentUser={currentUser}
+        leaveRecords={currentUserId ? leaveData[currentUserId] : undefined}
+        onClose={() => setSyncModalOpen(false)}
+        onNotify={showToast}
       />
 
       <ToastContainer toasts={toasts} />

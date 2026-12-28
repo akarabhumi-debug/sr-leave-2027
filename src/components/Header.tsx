@@ -18,6 +18,7 @@ interface HeaderProps {
   realtimeStatus: RealtimeStatus;
   onLogout: () => void;
   onOpenRangeModal: () => void;
+  onOpenSyncModal: () => void;
   onExportExcel: () => void;
   onSwitchTab: (tab: TabMode) => void;
   onChangeMonth: (delta: number) => void;
@@ -34,6 +35,7 @@ export function Header({
   realtimeStatus,
   onLogout,
   onOpenRangeModal,
+  onOpenSyncModal,
   onExportExcel,
   onSwitchTab,
   onChangeMonth,
@@ -141,7 +143,7 @@ export function Header({
                 type="button"
                 onClick={onOpenRangeModal}
                 disabled={!currentUser}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal bg-brand-400 text-brand-950 hover:bg-brand-500 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal bg-brand-400 text-brand-950 hover:bg-brand-500 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -158,6 +160,32 @@ export function Header({
                   />
                 </svg>
                 <span>ลงวันหยุด</span>
+              </button>
+
+              {/* Personal Calendar Sync Button */}
+              <button
+                id="syncCalendarBtn"
+                type="button"
+                onClick={onOpenSyncModal}
+                disabled={!currentUser}
+                title="ซิงค์วันลาส่วนตัวเข้าปฏิทินมือถือ (iOS / Android)"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium leading-normal bg-white text-slate-700 border border-slate-200 hover:bg-brand-50 hover:text-brand-800 hover:border-brand-300 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-4 h-4 text-brand-700 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
+                </svg>
+                <span>Sync ปฏิทิน</span>
               </button>
 
               {/* Export to Excel Button */}
@@ -182,8 +210,7 @@ export function Header({
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                   />
                 </svg>
-                <span className="hidden sm:inline">Export Excel</span>
-                <span className="sm:hidden">Export Excel</span>
+                <span>Export Excel</span>
               </button>
             </div>
           </div>
