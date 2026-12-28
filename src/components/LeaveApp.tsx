@@ -724,7 +724,7 @@ export function LeaveApp() {
               id="matrixTableWrapper"
               className={`${
                 mobileCalendarMode === 'grid' ? 'hidden md:block' : 'block'
-              } table-scroll overflow-x-auto relative`}
+              } table-scroll overflow-auto max-h-[calc(100vh-240px)] min-h-[380px] relative`}
             >
               <TeamMatrixTable
                 employees={filteredEmployees}

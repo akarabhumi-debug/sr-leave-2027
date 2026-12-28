@@ -62,14 +62,17 @@ export function TeamMatrixTable({
   const totalMonthHeadcount = dailyHeadcount.reduce((acc, n) => acc + n, 0);
 
   return (
-    <table id="matrixTable" className="w-full border-collapse text-xs select-none">
+    <table
+      id="matrixTable"
+      className="w-full border-separate border-spacing-0 text-xs select-none"
+    >
       <thead>
-        <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-          <th className="sticky left-0 z-20 bg-slate-50 sticky-col-shadow text-left px-2.5 sm:px-3 py-2.5 min-w-[105px] sm:min-w-[140px] font-semibold border-r border-slate-200">
+        <tr className="text-slate-600">
+          <th className="sticky top-0 left-0 z-30 bg-slate-50 sticky-col-shadow text-left px-2.5 sm:px-3 py-2.5 min-w-[105px] sm:min-w-[140px] font-semibold border-r border-b border-slate-200">
             รหัสพนักงาน
           </th>
           <th
-            className="text-center px-1.5 sm:px-2 py-2.5 min-w-[52px] sm:min-w-[60px] font-semibold border-r border-slate-200 bg-slate-50"
+            className="sticky top-0 z-20 text-center px-1.5 sm:px-2 py-2.5 min-w-[52px] sm:min-w-[60px] font-semibold border-r border-b border-slate-200 bg-slate-50"
             title="วันลาพักร้อนคงเหลือทั้งปี"
           >
             คงเหลือ
@@ -84,7 +87,7 @@ export function TeamMatrixTable({
             return (
               <th
                 key={d}
-                className={`text-center px-1 py-2 min-w-[34px] sm:min-w-[36px] border-r border-slate-200/80 ${thClass}`}
+                className={`sticky top-0 z-20 text-center px-1 py-2 min-w-[34px] sm:min-w-[36px] border-r border-b border-slate-200/80 ${thClass}`}
                 title={holiday ?? undefined}
               >
                 <div className="font-bold text-[11px] leading-tight">{d}</div>
@@ -94,7 +97,7 @@ export function TeamMatrixTable({
               </th>
             );
           })}
-          <th className="text-center px-2 py-2.5 min-w-[56px] font-semibold bg-slate-50 text-slate-600">
+          <th className="sticky top-0 z-20 text-center px-2 py-2.5 min-w-[56px] font-semibold bg-slate-50 text-slate-600 border-b border-slate-200">
             รวมเดือนนี้
           </th>
         </tr>
@@ -103,8 +106,11 @@ export function TeamMatrixTable({
         {groups.map((group) => (
           <React.Fragment key={group.team}>
             {/* Team Divider Header Row */}
-            <tr className={`${group.meta.rowBg} border-y border-slate-200`}>
-              <td colSpan={totalCols} className="px-3 py-1.5">
+            <tr className={group.meta.rowBg}>
+              <td
+                colSpan={totalCols}
+                className={`px-3 py-1.5 border-y border-slate-200 ${group.meta.rowBg}`}
+              >
                 <div className="sticky left-3 inline-flex items-center gap-2">
                   <span
                     className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${group.meta.badge}`}
@@ -140,12 +146,9 @@ export function TeamMatrixTable({
                 : 'bg-white';
 
               return (
-                <tr
-                  key={emp.id}
-                  className={`border-b border-slate-100 ${rowBg} transition-colors`}
-                >
+                <tr key={emp.id} className={`${rowBg} transition-colors`}>
                   <td
-                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-slate-200`}
+                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-b border-slate-200`}
                   >
                     <div className="flex items-center gap-1.5">
                       <span
@@ -164,7 +167,7 @@ export function TeamMatrixTable({
                   </td>
 
                   <td
-                    className={`text-center px-1.5 py-2 border-r border-slate-200 font-semibold ${
+                    className={`text-center px-1.5 py-2 border-r border-b border-slate-200 font-semibold ${
                       stats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                     }`}
                   >
@@ -179,7 +182,7 @@ export function TeamMatrixTable({
                       return (
                         <td
                           key={d}
-                          className="text-center p-0.5 border-r border-slate-100 bg-rose-50/70 text-rose-400 text-[9px] font-bold"
+                          className="text-center p-0.5 border-r border-b border-slate-100 bg-rose-50/70 text-rose-400 text-[9px] font-bold"
                           title={holiday}
                         >
                           BOT
@@ -190,7 +193,7 @@ export function TeamMatrixTable({
                       return (
                         <td
                           key={d}
-                          className="border-r border-slate-100 bg-slate-100/70"
+                          className="border-r border-b border-slate-100 bg-slate-100/70"
                         />
                       );
                     }
@@ -218,7 +221,7 @@ export function TeamMatrixTable({
                               e.currentTarget.getBoundingClientRect()
                             );
                           }}
-                          className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100`}
+                          className={`day-cell ${editClass} text-center p-0.5 border-r border-b border-slate-100`}
                         >
                           <div
                             className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold ${meta.bg} ${meta.text} ${meta.border}`}
@@ -242,7 +245,7 @@ export function TeamMatrixTable({
                             e.currentTarget.getBoundingClientRect()
                           );
                         }}
-                        className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100`}
+                        className={`day-cell ${editClass} text-center p-0.5 border-r border-b border-slate-100`}
                       >
                         <div className="mx-auto w-7 h-6 rounded-md" />
                       </td>
@@ -250,7 +253,7 @@ export function TeamMatrixTable({
                   })}
 
                   <td
-                    className={`text-center px-2 py-2 font-bold ${
+                    className={`text-center px-2 py-2 border-b border-slate-100 font-bold ${
                       monthSum > 0 ? 'text-indigo-700' : 'text-slate-300'
                     }`}
                   >
@@ -261,13 +264,14 @@ export function TeamMatrixTable({
             })}
           </React.Fragment>
         ))}
-
-        {/* Daily Headcount Footer Row (No red threshold warning per business rules) */}
-        <tr className="bg-slate-50 border-t-2 border-slate-200 font-semibold">
-          <td className="sticky left-0 z-10 bg-slate-50 sticky-col-shadow px-3 py-2.5 text-slate-700 border-r border-slate-200">
+      </tbody>
+      <tfoot>
+        {/* Daily Headcount Footer Row (Frozen at bottom, no red threshold warning per business rules) */}
+        <tr className="font-semibold">
+          <td className="sticky bottom-0 left-0 z-30 bg-slate-50 sticky-col-shadow px-3 py-2.5 text-slate-700 border-t-2 border-r border-slate-200">
             รวมคนหยุด/วัน
           </td>
-          <td className="text-center px-1.5 py-2.5 border-r border-slate-200 text-slate-400 text-[10px]">
+          <td className="sticky bottom-0 z-20 bg-slate-50 text-center px-1.5 py-2.5 border-t-2 border-r border-slate-200 text-slate-400 text-[10px]">
             {employees.length} คน
           </td>
           {dayList.map(({ d, wk, holiday }) => {
@@ -276,7 +280,7 @@ export function TeamMatrixTable({
               return (
                 <td
                   key={d}
-                  className="text-center py-2 border-r border-slate-200/60 bg-rose-50/70 text-rose-300"
+                  className="sticky bottom-0 z-20 text-center py-2 border-t-2 border-r border-slate-200 bg-rose-50 text-rose-300"
                 >
                   -
                 </td>
@@ -286,7 +290,7 @@ export function TeamMatrixTable({
               return (
                 <td
                   key={d}
-                  className="text-center py-2 border-r border-slate-200/60 bg-slate-100/70 text-slate-300"
+                  className="sticky bottom-0 z-20 text-center py-2 border-t-2 border-r border-slate-200 bg-slate-100 text-slate-300"
                 >
                   -
                 </td>
@@ -295,7 +299,7 @@ export function TeamMatrixTable({
             return (
               <td
                 key={d}
-                className={`text-center py-2 border-r border-slate-200/60 ${
+                className={`sticky bottom-0 z-20 text-center py-2 border-t-2 border-r border-slate-200 bg-slate-50 ${
                   cnt > 0 ? 'text-indigo-700 font-bold' : 'text-slate-300'
                 }`}
               >
@@ -303,11 +307,11 @@ export function TeamMatrixTable({
               </td>
             );
           })}
-          <td className="text-center px-2 py-2.5 text-slate-700 font-bold">
+          <td className="sticky bottom-0 z-20 bg-slate-50 text-center px-2 py-2.5 border-t-2 border-slate-200 text-slate-700 font-bold">
             {totalMonthHeadcount}
           </td>
         </tr>
-      </tbody>
+      </tfoot>
     </table>
   );
 }

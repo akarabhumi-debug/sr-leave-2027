@@ -175,38 +175,41 @@ export function AnnualSummaryView({
       </div>
 
       {/* Desktop Summary Table (md+) */}
-      <div className="hidden md:block table-scroll overflow-x-auto">
-        <table id="annualTable" className="w-full border-collapse text-xs">
+      <div className="hidden md:block table-scroll overflow-auto max-h-[calc(100vh-240px)] min-h-[380px]">
+        <table
+          id="annualTable"
+          className="w-full border-separate border-spacing-0 text-xs"
+        >
           <thead>
-            <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <th className="text-left px-3 py-2.5 font-semibold border-r border-slate-200">
+            <tr className="text-slate-600">
+              <th className="sticky top-0 z-20 bg-slate-50 text-left px-3 py-2.5 font-semibold border-r border-b border-slate-200">
                 รหัสพนักงาน
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold border-b border-slate-200">
                 สิทธิ์ 2027
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold text-emerald-700">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-emerald-700 border-b border-slate-200">
                 V (พักร้อน)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold text-sky-700">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-sky-700 border-b border-slate-200">
                 S (ป่วย)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold text-orange-700">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-orange-700 border-b border-slate-200">
                 G (ราชการ)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold text-purple-700">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-purple-700 border-b border-slate-200">
                 T (อบรม)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold text-amber-700">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-amber-700 border-b border-slate-200">
                 P (ลากิจ)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold border-x border-slate-200 bg-slate-100/60">
+              <th className="sticky top-0 z-20 text-center px-2.5 py-2.5 font-semibold border-x border-b border-slate-200 bg-slate-100">
                 คงเหลือ (Rest)
               </th>
-              <th className="text-left px-3 py-2.5 font-semibold min-w-[170px]">
+              <th className="sticky top-0 z-20 bg-slate-50 text-left px-3 py-2.5 font-semibold min-w-[170px] border-b border-slate-200">
                 ครึ่งปีแรก Jan–Jun (เป้า 50%)
               </th>
-              <th className="text-center px-2.5 py-2.5 font-semibold">
+              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold border-b border-slate-200">
                 Jul–Dec
               </th>
             </tr>
@@ -214,8 +217,11 @@ export function AnnualSummaryView({
           <tbody>
             {groups.map((group) => (
               <React.Fragment key={group.team}>
-                <tr className={`${group.meta.rowBg} border-y border-slate-200`}>
-                  <td colSpan={10} className="px-3 py-1.5">
+                <tr className={group.meta.rowBg}>
+                  <td
+                    colSpan={10}
+                    className={`px-3 py-1.5 border-y border-slate-200 ${group.meta.rowBg}`}
+                  >
                     <div className="inline-flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${group.meta.badge}`}
@@ -238,14 +244,14 @@ export function AnnualSummaryView({
                   return (
                     <tr
                       key={emp.id}
-                      className={`border-b border-slate-100 ${
+                      className={`${
                         isMe
                           ? 'bg-indigo-50/70'
                           : 'bg-white hover:bg-slate-50/60'
                       } transition-colors`}
                     >
                       <td
-                        className={`px-3 py-2.5 border-r border-slate-200 ${
+                        className={`px-3 py-2.5 border-r border-b border-slate-200 ${
                           isMe ? 'border-l-4 border-l-indigo-600' : ''
                         }`}
                       >
@@ -264,32 +270,32 @@ export function AnnualSummaryView({
                           )}
                         </div>
                       </td>
-                      <td className="text-center px-2.5 py-2.5 font-semibold text-slate-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 font-semibold text-slate-700">
                         {s.eligible}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 font-bold text-emerald-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 font-bold text-emerald-700">
                         {formatDayCount(s.vTotal)}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 text-sky-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-sky-700">
                         {s.sTotal > 0 ? formatDayCount(s.sTotal) : '-'}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 text-orange-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-orange-700">
                         {s.gTotal > 0 ? formatDayCount(s.gTotal) : '-'}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 text-purple-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-purple-700">
                         {s.tTotal > 0 ? formatDayCount(s.tTotal) : '-'}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 text-amber-700">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-amber-700">
                         {s.pTotal > 0 ? formatDayCount(s.pTotal) : '-'}
                       </td>
                       <td
-                        className={`text-center px-2.5 py-2.5 font-bold border-x border-slate-200 bg-slate-50/60 ${
+                        className={`text-center px-2.5 py-2.5 border-b border-slate-100 font-bold border-x border-slate-200 bg-slate-50/60 ${
                           s.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                         }`}
                       >
                         {formatDayCount(s.restV)}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-3 py-2.5 border-b border-slate-100">
                         <div className="flex items-center justify-between text-[11px] mb-1">
                           <span className="font-medium text-slate-700">
                             {formatDayCount(s.vH1)} วัน
@@ -311,7 +317,7 @@ export function AnnualSummaryView({
                           />
                         </div>
                       </td>
-                      <td className="text-center px-2.5 py-2.5 text-slate-600">
+                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-slate-600">
                         {s.vH2 > 0 ? formatDayCount(s.vH2) : '-'}
                       </td>
                     </tr>
