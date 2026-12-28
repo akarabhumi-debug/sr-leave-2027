@@ -124,9 +124,9 @@ export interface TeamMeta {
 export const TEAM_META: Record<TeamName, TeamMeta> = {
   Lead: {
     label: 'Lead',
-    badge: 'bg-slate-200 text-slate-800 border-slate-300',
-    rowBg: 'bg-slate-100/90',
-    dot: 'bg-slate-600',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    rowBg: 'bg-blue-50/70',
+    dot: 'bg-blue-500',
   },
   'Team 1': {
     label: 'Team 1',
@@ -136,21 +136,21 @@ export const TEAM_META: Record<TeamName, TeamMeta> = {
   },
   'Team 2': {
     label: 'Team 2',
-    badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    rowBg: 'bg-emerald-50/70',
-    dot: 'bg-emerald-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    rowBg: 'bg-blue-50/70',
+    dot: 'bg-blue-500',
   },
   'Team 3': {
     label: 'Team 3',
-    badge: 'bg-amber-100 text-amber-800 border-amber-200',
-    rowBg: 'bg-amber-50/70',
-    dot: 'bg-amber-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    rowBg: 'bg-blue-50/70',
+    dot: 'bg-blue-500',
   },
   'Team 4': {
     label: 'Team 4',
-    badge: 'bg-purple-100 text-purple-800 border-purple-200',
-    rowBg: 'bg-purple-50/70',
-    dot: 'bg-purple-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    rowBg: 'bg-blue-50/70',
+    dot: 'bg-blue-500',
   },
 };
 
