@@ -200,7 +200,7 @@ export function LeavePopover({
           <label className="block text-[11px] font-semibold text-slate-500 mb-1">
             ประเภทการลา
           </label>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {LEAVE_TYPE_LIST.map((code) => {
               const meta = LEAVE_TYPES[code];
               const active = type === code;

@@ -102,7 +102,7 @@ export function AnnualSummaryView({
               </div>
 
               {/* Leave Type Counts */}
-              <div className="grid grid-cols-5 gap-1.5 text-center mb-3">
+              <div className="grid grid-cols-4 gap-1.5 text-center mb-3">
                 <div className="rounded-lg bg-emerald-50 border border-emerald-100 py-1">
                   <div className="text-[9px] font-semibold text-emerald-600">
                     V
@@ -131,14 +131,6 @@ export function AnnualSummaryView({
                   </div>
                   <div className="text-xs font-bold text-purple-800">
                     {formatDayCount(s.tTotal)}
-                  </div>
-                </div>
-                <div className="rounded-lg bg-amber-50 border border-amber-100 py-1">
-                  <div className="text-[9px] font-semibold text-amber-600">
-                    P
-                  </div>
-                  <div className="text-xs font-bold text-amber-800">
-                    {formatDayCount(s.pTotal)}
                   </div>
                 </div>
               </div>
@@ -195,13 +187,10 @@ export function AnnualSummaryView({
                 S (ป่วย)
               </th>
               <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-orange-700 border-b border-slate-200">
-                G (ราชการ)
+                G (ลากิจ)
               </th>
               <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-purple-700 border-b border-slate-200">
                 T (อบรม)
-              </th>
-              <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold text-amber-700 border-b border-slate-200">
-                P (ลากิจ)
               </th>
               <th className="sticky top-0 z-20 text-center px-2.5 py-2.5 font-semibold border-x border-b border-slate-200 bg-slate-100">
                 คงเหลือ (Rest)
@@ -219,7 +208,7 @@ export function AnnualSummaryView({
               <React.Fragment key={group.team}>
                 <tr className={group.meta.rowBg}>
                   <td
-                    colSpan={10}
+                    colSpan={9}
                     className={`px-3 py-1.5 border-y border-slate-200 ${group.meta.rowBg}`}
                   >
                     <div className="inline-flex items-center gap-2">
@@ -284,9 +273,6 @@ export function AnnualSummaryView({
                       </td>
                       <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-purple-700">
                         {s.tTotal > 0 ? formatDayCount(s.tTotal) : '-'}
-                      </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-amber-700">
-                        {s.pTotal > 0 ? formatDayCount(s.pTotal) : '-'}
                       </td>
                       <td
                         className={`text-center px-2.5 py-2.5 border-b border-slate-100 font-bold border-x border-slate-200 bg-slate-50/60 ${

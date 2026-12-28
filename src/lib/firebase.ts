@@ -63,7 +63,7 @@ export function buildLeaveDocId(empId: string, leaveDate: string): string {
   return `${empId}_${leaveDate}`;
 }
 
-const VALID_LEAVE_TYPES = new Set<string>(['V', 'S', 'G', 'T', 'P']);
+const VALID_LEAVE_TYPES = new Set<string>(['V', 'S', 'G', 'T']);
 const VALID_DURATIONS = new Set<string>(['FULL', 'AM', 'PM']);
 
 export interface FirestoreSyncSnapshotMeta {

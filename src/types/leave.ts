@@ -1,4 +1,4 @@
-export type LeaveType = 'V' | 'S' | 'G' | 'T' | 'P';
+export type LeaveType = 'V' | 'S' | 'G' | 'T';
 
 export type LeaveDuration = 'FULL' | 'AM' | 'PM';
 
@@ -38,7 +38,6 @@ export interface EmployeeStats {
   sTotal: number;
   gTotal: number;
   tTotal: number;
-  pTotal: number;
   vH1: number;
   vH2: number;
   restV: number;

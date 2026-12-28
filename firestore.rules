@@ -36,7 +36,7 @@ service cloud.firestore {
         && isValidEmployeeId(request.resource.data.emp_id)
         && isValid2027WorkingDate(request.resource.data.leave_date)
         && docId == request.resource.data.emp_id + '_' + request.resource.data.leave_date
-        && request.resource.data.leave_type in ['V', 'S', 'G', 'T', 'P']
+        && request.resource.data.leave_type in ['V', 'S', 'G', 'T']
         && request.resource.data.duration in ['FULL', 'AM', 'PM']
         && request.resource.data.remark is string
         && request.resource.data.remark.size() <= 200

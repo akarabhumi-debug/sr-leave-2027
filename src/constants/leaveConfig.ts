@@ -61,7 +61,7 @@ export interface LeaveTypeMeta {
   active: string;
 }
 
-export const LEAVE_TYPE_LIST: LeaveType[] = ['V', 'S', 'G', 'T', 'P'];
+export const LEAVE_TYPE_LIST: LeaveType[] = ['V', 'S', 'G', 'T'];
 
 export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
   V: {
@@ -86,9 +86,9 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
   },
   G: {
     code: 'G',
-    label: 'Gov (ลาราชการ)',
-    shortTh: 'ราชการ',
-    optionLabel: 'G — ลาราชการ (Gov)',
+    label: 'Personal (ลากิจ)',
+    shortTh: 'ลากิจ',
+    optionLabel: 'G — ลากิจ (Personal)',
     bg: 'bg-orange-100',
     text: 'text-orange-800',
     border: 'border-orange-300',
@@ -103,16 +103,6 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
     text: 'text-purple-800',
     border: 'border-purple-300',
     active: 'bg-purple-600 text-white border-purple-600',
-  },
-  P: {
-    code: 'P',
-    label: 'Personal (ลากิจ)',
-    shortTh: 'ลากิจ',
-    optionLabel: 'P — ลากิจ (Personal)',
-    bg: 'bg-amber-100',
-    text: 'text-amber-800',
-    border: 'border-amber-300',
-    active: 'bg-amber-500 text-white border-amber-500',
   },
 };
 
@@ -164,7 +154,7 @@ export const TEAM_META: Record<TeamName, TeamMeta> = {
   },
 };
 
-// Exact 17-member roster (Employee ID only — no personal names; instant load, zero extra Firestore reads)
+// Exact 17-member roster (Employee ID only — no personal names; Team 2 and Team 3 swapped)
 export const EMPLOYEES: Employee[] = [
   // Lead (1)
   { id: '11148780', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20 },
@@ -174,17 +164,17 @@ export const EMPLOYEES: Employee[] = [
   { id: '11314408', team: 'Team 1', team_order: 1, sort_order: 4, quota_2027: 15 },
   { id: '30002582', team: 'Team 1', team_order: 1, sort_order: 5, quota_2027: 20 },
   { id: '11451796', team: 'Team 1', team_order: 1, sort_order: 6, quota_2027: 10 },
-  // Team 2 (5)
-  { id: '30001015', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20 },
-  { id: '11329034', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 20 },
-  { id: '11337557', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 15 },
-  { id: '11449774', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
-  { id: '11389723', team: 'Team 2', team_order: 2, sort_order: 11, quota_2027: 15 },
-  // Team 3 (4)
-  { id: '30003468', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 20 },
-  { id: '11272085', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
-  { id: '30001207', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 20 },
-  { id: '11272804', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
+  // Team 2 (4)
+  { id: '30003468', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20 },
+  { id: '11272085', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 15 },
+  { id: '30001207', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 20 },
+  { id: '11272804', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
+  // Team 3 (5)
+  { id: '30001015', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20 },
+  { id: '11329034', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 20 },
+  { id: '11337557', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
+  { id: '11449774', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 15 },
+  { id: '11389723', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
   // Team 4 (2)
   { id: '11121464', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20 },
   { id: '11359775', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15 },

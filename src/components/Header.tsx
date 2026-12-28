@@ -317,13 +317,10 @@ export function Header({
               <span className="font-bold">S</span> ลาป่วย
             </span>
             <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">
-              <span className="font-bold">G</span> ลาราชการ
+              <span className="font-bold">G</span> ลากิจ
             </span>
             <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
               <span className="font-bold">T</span> อบรม
-            </span>
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-              <span className="font-bold">P</span> ลากิจ
             </span>
             <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
               <span className="w-2 h-2 rounded-full bg-rose-400" /> วันหยุด BOT

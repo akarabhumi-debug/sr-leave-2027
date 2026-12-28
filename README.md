@@ -14,7 +14,7 @@ Production-ready team leave management web application for **System Resolution (
 - **Document Fields:**
   - `emp_id`: 8-digit Employee ID (`string`)
   - `leave_date`: `"YYYY-MM-DD"` in 2027 (`string`)
-  - `leave_type`: `'V' | 'S' | 'G' | 'T' | 'P'`
+  - `leave_type`: `'V' | 'S' | 'G' | 'T'`
   - `duration`: `'FULL' | 'AM' | 'PM'`
   - `remark`: optional note (`string`, max 200 chars)
   - `updated_at`: Firestore `serverTimestamp()`

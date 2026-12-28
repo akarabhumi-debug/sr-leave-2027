@@ -81,7 +81,6 @@ export function getEmpStats(
   let sTotal = 0;
   let gTotal = 0;
   let tTotal = 0;
-  let pTotal = 0;
   let vH1 = 0;
   let vH2 = 0;
 
@@ -105,8 +104,6 @@ export function getEmpStats(
       gTotal += w;
     } else if (entry.type === 'T') {
       tTotal += w;
-    } else if (entry.type === 'P') {
-      pTotal += w;
     }
   }
 
@@ -120,7 +117,6 @@ export function getEmpStats(
     sTotal,
     gTotal,
     tTotal,
-    pTotal,
     vH1,
     vH2,
     restV,

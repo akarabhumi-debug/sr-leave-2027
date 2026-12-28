@@ -18,7 +18,7 @@ import {
 /**
  * Exports Leave_Record_System_Resolution_2027.xlsx with 3 sheets:
  * 1. Leave Record 2027 (12 months stacked, Employee ID only, BOT markers, Daily Headcount)
- * 2. Annual Summary 2027 (Quota 2027, V/S/G/T/P, Rest 2027, Jan-Jun V, Jan-Jun %, Jul-Dec V)
+ * 2. Annual Summary 2027 (Quota 2027, V/S/G/T, Rest 2027, Jan-Jun V, Jan-Jun %, Jul-Dec V)
  * 3. BOT Holidays 2027 (Date, BOT Holiday 2027)
  */
 export function exportLeaveRecordToExcel(
@@ -51,8 +51,8 @@ export function exportLeaveRecordToExcel(
       }
     }
 
-    header1.push('V', 'S', 'G', 'T', 'P', 'Total', 'Remarks');
-    header2.push('', '', '', '', '', '', '');
+    header1.push('V', 'S', 'G', 'T', 'Total', 'Remarks');
+    header2.push('', '', '', '', '', '');
     recordRows.push(header1, header2);
 
     const dailyCnt = new Array<number>(32).fill(0);
@@ -64,7 +64,6 @@ export function exportLeaveRecordToExcel(
       let s = 0;
       let g = 0;
       let t = 0;
-      let p = 0;
       const remarks: string[] = [];
 
       for (let d = 1; d <= 31; d++) {
@@ -86,7 +85,6 @@ export function exportLeaveRecordToExcel(
           else if (entry.type === 'S') s += w;
           else if (entry.type === 'G') g += w;
           else if (entry.type === 'T') t += w;
-          else if (entry.type === 'P') p += w;
           if (entry.remark) {
             remarks.push(`${d}/${m + 1}: ${entry.remark}`);
           }
@@ -95,7 +93,7 @@ export function exportLeaveRecordToExcel(
         }
       }
 
-      row.push(v, s, g, t, p, v + s + g + t + p, remarks.join('; '));
+      row.push(v, s, g, t, v + s + g + t, remarks.join('; '));
       recordRows.push(row);
     }
 
@@ -116,7 +114,6 @@ export function exportLeaveRecordToExcel(
     { wch: 6 },
     { wch: 6 },
     { wch: 6 },
-    { wch: 6 },
     { wch: 7 },
     { wch: 28 },
   ];
@@ -130,9 +127,8 @@ export function exportLeaveRecordToExcel(
       'Quota 2027',
       'V (Vacation)',
       'S (Sick)',
-      'G (Gov)',
+      'G (Personal)',
       'T (Training)',
-      'P (Personal)',
       'Rest 2027',
       'Jan-Jun (V)',
       'Jan-Jun (%)',
@@ -150,7 +146,6 @@ export function exportLeaveRecordToExcel(
       s.sTotal,
       s.gTotal,
       s.tTotal,
-      s.pTotal,
       s.restV,
       s.vH1,
       `${s.pctH1}%`,
@@ -164,7 +159,6 @@ export function exportLeaveRecordToExcel(
     { wch: 14 },
     { wch: 12 },
     { wch: 13 },
-    { wch: 10 },
     { wch: 10 },
     { wch: 13 },
     { wch: 13 },
