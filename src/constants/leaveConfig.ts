@@ -171,9 +171,9 @@ export const EMPLOYEES: Employee[] = [
   { id: '11272804', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
   // Team 3 (5)
   { id: '30001015', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20 },
-  { id: '11329034', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 20 },
+  { id: '11329034', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 15 },
   { id: '11337557', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
-  { id: '11449774', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 15 },
+  { id: '11449774', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 10 },
   { id: '11389723', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
   // Team 4 (2)
   { id: '11121464', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20 },
