@@ -16,7 +16,7 @@ import {
   MONTHS_TH,
   TEAM_META,
   YEAR,
-} from '@/lib/constants';
+} from '@/constants/leaveConfig';
 import {
   daysInMonth,
   formatDayCount,

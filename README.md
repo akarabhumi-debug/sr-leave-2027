@@ -1,55 +1,55 @@
-# System Resolution — Leave Record 2027
+# System Resolution — Leave Record 2027 (Firebase Firestore Realtime Edition)
 
-Production-ready team leave management web application for **System Resolution (17 employees)** tracking **2027** leaves with **BOT Holidays 2027 (18 days)**, **50% H1 Rule Tracker**, **Supabase Realtime Sync**, and **3-sheet Excel Export (`.xlsx`)**.
+Production-ready team leave management web application for **System Resolution (17 employees)** tracking **2027** leaves with **BOT Holidays 2027 (18 days)**, **50% H1 Rule Tracker**, **Firebase Firestore Realtime Sync (`onSnapshot` + `writeBatch`)**, and **3-sheet Excel Export (`.xlsx`)**.
 
 ## Tech Stack
 - **Frontend:** Next.js 15 (App Router) + TypeScript + Tailwind CSS
-- **Database & Realtime:** Supabase (PostgreSQL + `@supabase/supabase-js` Realtime)
+- **Database & Realtime:** Firebase Firestore (`firebase` modular SDK: `onSnapshot`, `setDoc`, `deleteDoc`, `writeBatch`)
 - **Excel Export:** `xlsx` (SheetJS)
-- **Typography:** Inter + Noto Sans Thai
+- **Typography:** Inter + Noto Sans Thai (self-hosted via `@fontsource`)
 
-## Quick Start
+## Firestore Data Model
+- **Collection:** `leave_entries_2027`
+- **Deterministic Document ID:** `${emp_id}_${leave_date}` (e.g. `11314408_2027-01-14`) — guarantees uniqueness per employee per day with zero concurrent overwrite conflicts.
+- **Document Fields:**
+  - `emp_id`: 8-digit Employee ID (`string`)
+  - `leave_date`: `"YYYY-MM-DD"` in 2027 (`string`)
+  - `leave_type`: `'V' | 'S' | 'G' | 'T' | 'P'`
+  - `duration`: `'FULL' | 'AM' | 'PM'`
+  - `remark`: optional note (`string`, max 200 chars)
+  - `updated_at`: Firestore `serverTimestamp()`
+- **Static Config (`src/constants/leaveConfig.ts`):** All 17 employees (Lead + Team 1–4) and 18 BOT 2027 holidays load instantly with zero extra Firestore reads.
 
-### 1. Install Dependencies
+## Setup & Deploy (Firebase Spark Plan + Vercel)
+
+### 1. Create Firebase Project & Firestore Database
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project (free **Spark Plan** — no auto-pause).
+2. Open **Build → Firestore Database → Create database** (recommended region: `asia-southeast1` Singapore).
+3. Open the **Rules** tab, paste the contents of [`firestore.rules`](./firestore.rules), and click **Publish**.
+4. Go to **Project Settings → Your apps → Web (`</>`)** to get your Firebase Web App config values.
+
+### 2. Local Development
 ```bash
 npm install
-# or
-bun install
-```
-
-### 2. Configure Supabase
-1. Create a new project on [Supabase](https://supabase.com).
-2. Open **SQL Editor** in Supabase and run the entire [`supabase/schema.sql`](./supabase/schema.sql) file. This creates:
-   - `employees` (seeded with all 17 Employee IDs grouped into Lead and Team 1–4)
-   - `bot_holidays` (seeded with all 18 BOT holidays for 2027)
-   - `leave_entries` (with 2027 date constraints, `REPLICA IDENTITY FULL`, Realtime publication, and RLS policies)
-3. Copy `.env.example` to `.env.local` and paste your Supabase credentials:
-   ```bash
-   cp .env.example .env.local
-   ```
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key-here
-   ```
-
-> **Note:** If `.env.local` is not configured yet, the app automatically runs in local preview mode using `localStorage` so you can test the UI immediately before connecting Supabase.
-
-### 3. Run Locally
-```bash
+cp .env.example .env.local
+# Fill in all 6 NEXT_PUBLIC_FIREBASE_* values in .env.local
 npm run dev
 ```
 
-### 4. Build & Verify
+### 3. Verify Build
 ```bash
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-## Deploy to Vercel
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com).
-3. Add Environment Variables:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Deploy and test login with an 8-digit Employee ID (e.g. `11148780`) on desktop and mobile simultaneously to verify Realtime sync and Excel export.
+### 4. Deploy on Vercel
+1. Import this GitHub repository in [Vercel](https://vercel.com/new).
+2. Add the 6 Environment Variables from `.env.example`:
+   - `NEXT_PUBLIC_FIREBASE_API_KEY`
+   - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+   - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+   - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+   - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+   - `NEXT_PUBLIC_FIREBASE_APP_ID`
+3. Deploy and share the URL with all 17 team members.

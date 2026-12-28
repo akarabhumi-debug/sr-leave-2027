@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { BotHolidayMap, Employee, LeaveDataMap } from '@/types/leave';
-import { TEAM_META } from '@/lib/constants';
+import { TEAM_META } from '@/constants/leaveConfig';
 import {
   formatDayCount,
   getEmpStats,

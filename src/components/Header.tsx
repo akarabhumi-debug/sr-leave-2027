@@ -7,7 +7,7 @@ import type {
   TabMode,
   TeamFilter,
 } from '@/types/leave';
-import { MONTHS_TH, TEAM_ORDER, YEAR } from '@/lib/constants';
+import { MONTHS_TH, TEAM_ORDER, YEAR } from '@/constants/leaveConfig';
 
 interface HeaderProps {
   employees: Employee[];
@@ -70,13 +70,33 @@ export function Header({
                   <h1 className="text-sm sm:text-lg font-bold text-slate-900 leading-tight truncate">
                     System Resolution — Leave 2027
                   </h1>
-                  {realtimeStatus === 'connected' && (
+                  {realtimeStatus === 'live' && (
                     <span
-                      title="ซิงค์ข้อมูลอัตโนมัติแบบเรียลไทม์"
-                      className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
+                      id="liveSyncBadge"
+                      title="ซิงค์ข้อมูลอัตโนมัติแบบเรียลไทม์ทั้งทีม"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Live
+                      Live Sync
+                    </span>
+                  )}
+                  {realtimeStatus === 'connecting' && (
+                    <span
+                      id="liveSyncBadge"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      Syncing
+                    </span>
+                  )}
+                  {realtimeStatus === 'offline' && (
+                    <span
+                      id="liveSyncBadge"
+                      title="ออฟไลน์ — ระบบจะซิงค์ข้อมูลอัตโนมัติเมื่อกลับมาออนไลน์"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      Offline
                     </span>
                   )}
                 </div>

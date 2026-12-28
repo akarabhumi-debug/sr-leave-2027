@@ -1,13 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import type {
-  BotHolidayMap,
-  Employee,
   LeaveDataMap,
   LeaveDuration,
-  LeaveEntryRow,
   LeaveRecord,
   LeaveType,
   MobileCalendarMode,
@@ -18,12 +14,11 @@ import type {
 } from '@/types/leave';
 import {
   AUTH_STORAGE_KEY,
-  DEFAULT_BOT_HOLIDAYS,
-  DEFAULT_EMPLOYEES,
-  LOCAL_FALLBACK_STORAGE_KEY,
+  BOT_HOLIDAYS_2027,
+  EMPLOYEES,
+  MAX_REMARK_LENGTH,
   YEAR,
-  getLocalDemoSeedData,
-} from '@/lib/constants';
+} from '@/constants/leaveConfig';
 import {
   computeMonthKpi,
   getFilteredEmployees,
@@ -31,13 +26,14 @@ import {
   isWeekend,
 } from '@/lib/leave-utils';
 import {
-  deleteLeaveEntryInSupabase,
-  fetchInitialSupabaseData,
-  getSupabaseClient,
-  isSupabaseConfigured,
-  upsertLeaveEntriesInSupabase,
-  verifyEmployeeInSupabase,
-} from '@/lib/supabase';
+  buildLeaveDocId,
+  deleteSingleLeaveEntry,
+  getFirebaseDb,
+  isFirebaseConfigured,
+  saveBatchLeaveEntries,
+  saveSingleLeaveEntry,
+  subscribeLeaveEntries2027,
+} from '@/lib/firebase';
 import { exportLeaveRecordToExcel } from '@/lib/excel-export';
 import { LoginOverlay } from '@/components/LoginOverlay';
 import { Header } from '@/components/Header';
@@ -50,14 +46,12 @@ import { QuickRangeModal } from '@/components/QuickRangeModal';
 import { ToastContainer } from '@/components/ToastContainer';
 
 export function LeaveApp() {
-  const [employees, setEmployees] = useState<Employee[]>(DEFAULT_EMPLOYEES);
-  const [holidays, setHolidays] = useState<BotHolidayMap>(DEFAULT_BOT_HOLIDAYS);
   const [leaveData, setLeaveData] = useState<LeaveDataMap>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [loadingData, setLoadingData] = useState(true);
+  const [loadingData, setLoadingData] = useState(isFirebaseConfigured);
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>(
-    isSupabaseConfigured ? 'connecting' : 'local'
+    isFirebaseConfigured ? 'connecting' : 'unconfigured'
   );
 
   // Navigation & Filters
@@ -79,250 +73,104 @@ export function LeaveApp() {
       setToasts((prev) => [...prev, { id, message, variant }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 2600);
+      }, 2800);
     },
     []
   );
 
-  const saveLocalFallback = useCallback((nextData: LeaveDataMap) => {
+  // Restore logged-in 8-digit Employee ID session from localStorage
+  useEffect(() => {
     try {
-      window.localStorage.setItem(
-        LOCAL_FALLBACK_STORAGE_KEY,
-        JSON.stringify(nextData)
-      );
+      const savedId = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      if (savedId && EMPLOYEES.some((e) => e.id === savedId)) {
+        setCurrentUserId(savedId);
+      }
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage read errors
     }
+    setAuthReady(true);
   }, []);
 
-  // Load initial data (Supabase or Local fallback) + restore auth session
+  // Track browser online/offline transitions
   useEffect(() => {
-    let cancelled = false;
+    if (!isFirebaseConfigured) return;
 
-    async function init() {
-      let resolvedEmployees = DEFAULT_EMPLOYEES;
-
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const payload = await fetchInitialSupabaseData(client);
-          if (cancelled) return;
-
-          if (payload.employees.length > 0) {
-            resolvedEmployees = payload.employees;
-            setEmployees(payload.employees);
-          }
-          if (Object.keys(payload.holidays).length > 0) {
-            setHolidays(payload.holidays);
-          }
-          setLeaveData(payload.leaveData);
-        } catch (err) {
-          if (!cancelled) {
-            const msg =
-              err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้';
-            showToast(msg, 'error');
-            setRealtimeStatus('disconnected');
-          }
-        }
-      } else {
-        // Local preview mode (before Supabase .env.local is configured)
-        try {
-          const raw = window.localStorage.getItem(LOCAL_FALLBACK_STORAGE_KEY);
-          if (raw) {
-            setLeaveData(JSON.parse(raw) as LeaveDataMap);
-          } else {
-            const seed = getLocalDemoSeedData();
-            setLeaveData(seed);
-            saveLocalFallback(seed);
-          }
-        } catch {
-          setLeaveData(getLocalDemoSeedData());
-        }
-      }
-
-      if (cancelled) return;
-
-      // Restore logged-in employee session from localStorage
-      try {
-        const savedId = window.localStorage.getItem(AUTH_STORAGE_KEY);
-        if (savedId && resolvedEmployees.some((e) => e.id === savedId)) {
-          setCurrentUserId(savedId);
-        }
-      } catch {
-        // Ignore storage read errors
-      }
-
-      setAuthReady(true);
-      setLoadingData(false);
-    }
-
-    init();
-
-    return () => {
-      cancelled = true;
+    const handleOffline = () => {
+      setRealtimeStatus('offline');
+      showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต กำลังทำงานในโหมดออฟไลน์', 'error');
     };
-  }, [saveLocalFallback, showToast]);
+    const handleOnline = () => {
+      setRealtimeStatus('connecting');
+      showToast('กลับมาออนไลน์แล้ว กำลังซิงค์ข้อมูลล่าสุด...', 'info');
+    };
 
-  // Subscribe to Supabase Realtime for live team updates on leave_entries
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [showToast]);
+
+  // Subscribe once to Firestore `leave_entries_2027` collection using onSnapshot()
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (!client) return;
+    const db = getFirebaseDb();
+    if (!db) {
+      setLoadingData(false);
+      setRealtimeStatus('unconfigured');
+      return;
+    }
 
     setRealtimeStatus('connecting');
 
-    const channel = client
-      .channel('leave-entries-realtime-2027')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'leave_entries',
-        },
-        (payload: RealtimePostgresChangesPayload<LeaveEntryRow>) => {
-          if (
-            payload.eventType === 'INSERT' ||
-            payload.eventType === 'UPDATE'
-          ) {
-            const row = payload.new;
-            if (!row || !row.emp_id || !row.leave_date) return;
-            const dateKey = String(row.leave_date).slice(0, 10);
-            if (!dateKey.startsWith(`${YEAR}-`)) return;
-
-            setLeaveData((prev) => ({
-              ...prev,
-              [row.emp_id]: {
-                ...(prev[row.emp_id] ?? {}),
-                [dateKey]: {
-                  id: row.id,
-                  type: row.leave_type,
-                  duration: row.duration,
-                  remark: row.remark ?? '',
-                },
-              },
-            }));
-          } else if (payload.eventType === 'DELETE') {
-            const oldRow = payload.old;
-            if (!oldRow) return;
-
-            setLeaveData((prev) => {
-              // Fast path when REPLICA IDENTITY FULL sends emp_id + leave_date
-              if (oldRow.emp_id && oldRow.leave_date) {
-                const dateKey = String(oldRow.leave_date).slice(0, 10);
-                const empRecs = prev[oldRow.emp_id];
-                if (!empRecs || !(dateKey in empRecs)) return prev;
-                const nextEmpRecs = { ...empRecs };
-                delete nextEmpRecs[dateKey];
-                return {
-                  ...prev,
-                  [oldRow.emp_id]: nextEmpRecs,
-                };
-              }
-
-              // Fallback path when only primary key `id` is sent in payload.old
-              if (oldRow.id) {
-                let changed = false;
-                const next: LeaveDataMap = { ...prev };
-                for (const [empId, empRecs] of Object.entries(prev)) {
-                  for (const [dt, rec] of Object.entries(empRecs)) {
-                    if (rec.id === oldRow.id) {
-                      const updatedEmp = { ...empRecs };
-                      delete updatedEmp[dt];
-                      next[empId] = updatedEmp;
-                      changed = true;
-                      break;
-                    }
-                  }
-                  if (changed) break;
-                }
-                return changed ? next : prev;
-              }
-
-              return prev;
-            });
-          }
+    const unsubscribe = subscribeLeaveEntries2027(
+      db,
+      (nextMap, meta) => {
+        setLeaveData(nextMap);
+        setLoadingData(false);
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          setRealtimeStatus('offline');
+        } else {
+          setRealtimeStatus(meta.fromCache ? 'connecting' : 'live');
         }
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          setRealtimeStatus('connected');
-        } else if (
-          status === 'CHANNEL_ERROR' ||
-          status === 'TIMED_OUT' ||
-          status === 'CLOSED'
-        ) {
-          setRealtimeStatus('disconnected');
-        }
-      });
+      },
+      (err) => {
+        setLoadingData(false);
+        setRealtimeStatus('offline');
+        showToast(`ไม่สามารถซิงค์ข้อมูลได้: ${err.message}`, 'error');
+      }
+    );
 
     return () => {
-      void client.removeChannel(channel);
+      unsubscribe();
     };
-  }, []);
+  }, [showToast]);
 
   const currentUser = useMemo(
-    () => employees.find((e) => e.id === currentUserId) ?? null,
-    [employees, currentUserId]
+    () => EMPLOYEES.find((e) => e.id === currentUserId) ?? null,
+    [currentUserId]
   );
 
   const filteredEmployees = useMemo(
-    () => getFilteredEmployees(employees, teamFilter),
-    [employees, teamFilter]
+    () => getFilteredEmployees(EMPLOYEES, teamFilter),
+    [teamFilter]
   );
 
   const kpiStats = useMemo(
-    () => computeMonthKpi(filteredEmployees, currentMonth, leaveData, holidays),
-    [filteredEmployees, currentMonth, leaveData, holidays]
+    () =>
+      computeMonthKpi(
+        filteredEmployees,
+        currentMonth,
+        leaveData,
+        BOT_HOLIDAYS_2027
+      ),
+    [filteredEmployees, currentMonth, leaveData]
   );
 
   // ---------- AUTH HANDLERS ----------
   const handleLogin = useCallback(
     async (empId: string): Promise<{ ok: boolean; error?: string }> => {
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const verified = await verifyEmployeeInSupabase(client, empId);
-          if (!verified) {
-            return {
-              ok: false,
-              error: 'ไม่พบรหัสพนักงานนี้ในระบบ กรุณาตรวจสอบอีกครั้ง',
-            };
-          }
-          setCurrentUserId(verified.id);
-          try {
-            window.localStorage.setItem(AUTH_STORAGE_KEY, verified.id);
-          } catch {
-            // Ignore storage write errors
-          }
-          showToast(
-            `เข้าสู่ระบบด้วยรหัส ${verified.id} (${verified.team})`,
-            'success'
-          );
-          return { ok: true };
-        } catch {
-          // Fallback check against already-loaded employees if transient network error
-          const fallbackEmp = employees.find((e) => e.id === empId);
-          if (!fallbackEmp) {
-            return {
-              ok: false,
-              error: 'ไม่สามารถตรวจสอบรหัสพนักงานได้ กรุณาลองใหม่อีกครั้ง',
-            };
-          }
-          setCurrentUserId(fallbackEmp.id);
-          try {
-            window.localStorage.setItem(AUTH_STORAGE_KEY, fallbackEmp.id);
-          } catch {
-            // Ignore
-          }
-          showToast(
-            `เข้าสู่ระบบด้วยรหัส ${fallbackEmp.id} (${fallbackEmp.team})`,
-            'success'
-          );
-          return { ok: true };
-        }
-      }
-
-      const found = employees.find((e) => e.id === empId);
+      const found = EMPLOYEES.find((e) => e.id === empId);
       if (!found) {
         return {
           ok: false,
@@ -334,12 +182,12 @@ export function LeaveApp() {
       try {
         window.localStorage.setItem(AUTH_STORAGE_KEY, found.id);
       } catch {
-        // Ignore
+        // Ignore storage write errors
       }
       showToast(`เข้าสู่ระบบด้วยรหัส ${found.id} (${found.team})`, 'success');
       return { ok: true };
     },
-    [employees, showToast]
+    [showToast]
   );
 
   const handleLogout = useCallback(() => {
@@ -391,7 +239,7 @@ export function LeaveApp() {
       if (
         !dateStr.startsWith(`${YEAR}-`) ||
         isWeekend(YEAR, mIdx, dNum) ||
-        getHolidayName(holidays, dateStr)
+        getHolidayName(BOT_HOLIDAYS_2027, dateStr)
       ) {
         return;
       }
@@ -399,18 +247,19 @@ export function LeaveApp() {
       const existing = leaveData[empId]?.[dateStr] ?? null;
       setPopoverTarget({ empId, dateStr, anchorRect, existing });
     },
-    [currentUserId, holidays, leaveData, showToast]
+    [currentUserId, leaveData, showToast]
   );
 
   const handleSaveEntry = useCallback(
     async (
-      empId: string,
+      targetEmpId: string,
       dateStr: string,
       type: LeaveType,
       duration: LeaveDuration,
       remark: string
     ) => {
-      if (!currentUserId || empId !== currentUserId) {
+      // Strict permission guard before every setDoc
+      if (!currentUserId || targetEmpId !== currentUserId) {
         showToast(
           'คุณสามารถแก้ไขวันลาได้เฉพาะบรรทัดรหัสพนักงานของตนเองเท่านั้น',
           'error'
@@ -418,93 +267,81 @@ export function LeaveApp() {
         return;
       }
 
-      const previousEntry: LeaveRecord | undefined = leaveData[empId]?.[dateStr];
+      const cleanRemark = remark.trim().slice(0, MAX_REMARK_LENGTH);
+      const previousEntry: LeaveRecord | undefined =
+        leaveData[targetEmpId]?.[dateStr];
       const optimisticRecord: LeaveRecord = {
-        id: previousEntry?.id,
+        id: buildLeaveDocId(targetEmpId, dateStr),
         type,
         duration,
-        remark,
+        remark: cleanRemark,
       };
 
       // Optimistic UI update
-      setLeaveData((prev) => {
-        const next: LeaveDataMap = {
-          ...prev,
-          [empId]: {
-            ...(prev[empId] ?? {}),
-            [dateStr]: optimisticRecord,
-          },
-        };
-        if (!isSupabaseConfigured) {
-          saveLocalFallback(next);
-        }
-        return next;
-      });
-
+      setLeaveData((prev) => ({
+        ...prev,
+        [targetEmpId]: {
+          ...(prev[targetEmpId] ?? {}),
+          [dateStr]: optimisticRecord,
+        },
+      }));
       setPopoverTarget(null);
-      showToast(
-        `บันทึกวันลา ${type}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
-        'success'
-      );
 
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const savedRows = await upsertLeaveEntriesInSupabase(client, [
-            {
-              emp_id: empId,
-              leave_date: dateStr,
-              leave_type: type,
-              duration,
-              remark,
-            },
-          ]);
-          const saved = savedRows[0];
-          if (saved?.id) {
-            setLeaveData((prev) => ({
-              ...prev,
-              [empId]: {
-                ...(prev[empId] ?? {}),
-                [dateStr]: {
-                  id: saved.id,
-                  type: saved.leave_type,
-                  duration: saved.duration,
-                  remark: saved.remark ?? '',
-                },
-              },
-            }));
+      const db = getFirebaseDb();
+      if (!db) {
+        showToast(
+          'ยังไม่ได้ตั้งค่าฐานข้อมูลกลาง (กรุณาใส่ Environment Variables ใน .env.local / Vercel)',
+          'info'
+        );
+        return;
+      }
+
+      try {
+        await saveSingleLeaveEntry(
+          db,
+          currentUserId,
+          targetEmpId,
+          dateStr,
+          type,
+          duration,
+          cleanRemark
+        );
+        showToast(
+          `บันทึกวันลา ${type}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
+          'success'
+        );
+      } catch (err) {
+        // Roll back optimistic state on write failure
+        setLeaveData((prev) => {
+          const empMap = { ...(prev[targetEmpId] ?? {}) };
+          if (previousEntry) {
+            empMap[dateStr] = previousEntry;
+          } else {
+            delete empMap[dateStr];
           }
-        } catch (err) {
-          // Roll back optimistic state on failure
-          setLeaveData((prev) => {
-            const empMap = { ...(prev[empId] ?? {}) };
-            if (previousEntry) {
-              empMap[dateStr] = previousEntry;
-            } else {
-              delete empMap[dateStr];
-            }
-            return { ...prev, [empId]: empMap };
-          });
-          const msg =
-            err instanceof Error ? err.message : 'บันทึกข้อมูลไม่สำเร็จ';
-          showToast(`ไม่สามารถบันทึกวันลาได้: ${msg}`, 'error');
-        }
+          return { ...prev, [targetEmpId]: empMap };
+        });
+        const msg =
+          err instanceof Error ? err.message : 'บันทึกข้อมูลไม่สำเร็จ';
+        showToast(`ไม่สามารถบันทึกวันลาได้: ${msg}`, 'error');
       }
     },
-    [currentUserId, leaveData, saveLocalFallback, showToast]
+    [currentUserId, leaveData, showToast]
   );
 
   const handleDeleteEntry = useCallback(
-    async (empId: string, dateStr: string) => {
-      if (!currentUserId || empId !== currentUserId) {
+    async (targetEmpId: string, dateStr: string) => {
+      // Strict permission guard before every deleteDoc
+      if (!currentUserId || targetEmpId !== currentUserId) {
         showToast(
-          'คุณสามารถแก้ไขวันลาได้เฉพาะบรรทัดรหัสพนักงานของตนเองเท่านั้น',
+          'คุณสามารถลบวันลาได้เฉพาะบรรทัดรหัสพนักงานของตนเองเท่านั้น',
           'error'
         );
         return;
       }
 
-      const previousEntry: LeaveRecord | undefined = leaveData[empId]?.[dateStr];
+      const previousEntry: LeaveRecord | undefined =
+        leaveData[targetEmpId]?.[dateStr];
       if (!previousEntry) {
         setPopoverTarget(null);
         return;
@@ -512,41 +349,38 @@ export function LeaveApp() {
 
       // Optimistic delete
       setLeaveData((prev) => {
-        const empMap = { ...(prev[empId] ?? {}) };
+        const empMap = { ...(prev[targetEmpId] ?? {}) };
         delete empMap[dateStr];
-        const next: LeaveDataMap = { ...prev, [empId]: empMap };
-        if (!isSupabaseConfigured) {
-          saveLocalFallback(next);
-        }
-        return next;
+        return { ...prev, [targetEmpId]: empMap };
       });
-
       setPopoverTarget(null);
-      showToast('ลบรายการวันลาเรียบร้อยแล้ว', 'info');
 
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          await deleteLeaveEntryInSupabase(client, empId, dateStr);
-        } catch (err) {
-          // Roll back optimistic delete
-          setLeaveData((prev) => ({
-            ...prev,
-            [empId]: {
-              ...(prev[empId] ?? {}),
-              [dateStr]: previousEntry,
-            },
-          }));
-          const msg =
-            err instanceof Error ? err.message : 'ลบข้อมูลไม่สำเร็จ';
-          showToast(`ไม่สามารถลบวันลาได้: ${msg}`, 'error');
-        }
+      const db = getFirebaseDb();
+      if (!db) {
+        showToast('ลบรายการในหน้าจอเรียบร้อยแล้ว (ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง)', 'info');
+        return;
+      }
+
+      try {
+        await deleteSingleLeaveEntry(db, currentUserId, targetEmpId, dateStr);
+        showToast('ลบรายการวันลาเรียบร้อยแล้ว', 'info');
+      } catch (err) {
+        // Roll back optimistic delete
+        setLeaveData((prev) => ({
+          ...prev,
+          [targetEmpId]: {
+            ...(prev[targetEmpId] ?? {}),
+            [dateStr]: previousEntry,
+          },
+        }));
+        const msg = err instanceof Error ? err.message : 'ลบข้อมูลไม่สำเร็จ';
+        showToast(`ไม่สามารถลบวันลาได้: ${msg}`, 'error');
       }
     },
-    [currentUserId, leaveData, saveLocalFallback, showToast]
+    [currentUserId, leaveData, showToast]
   );
 
-  // ---------- QUICK RANGE HANDLER ----------
+  // ---------- QUICK RANGE HANDLER (ATOMIC writeBatch) ----------
   const handleSubmitRange = useCallback(
     async (
       dates: string[],
@@ -554,104 +388,101 @@ export function LeaveApp() {
       duration: LeaveDuration,
       remark: string
     ) => {
+      // Strict permission guard before writeBatch
       if (!currentUserId || dates.length === 0) return;
 
-      const empId = currentUserId;
+      const targetEmpId = currentUserId;
+      const cleanRemark = remark.trim().slice(0, MAX_REMARK_LENGTH);
+      const validDates = dates.filter((dStr) => {
+        if (!dStr.startsWith(`${YEAR}-`)) return false;
+        const [, mStr, dayStr] = dStr.split('-');
+        const mIdx = parseInt(mStr, 10) - 1;
+        const dNum = parseInt(dayStr, 10);
+        return (
+          !isWeekend(YEAR, mIdx, dNum) &&
+          !getHolidayName(BOT_HOLIDAYS_2027, dStr)
+        );
+      });
+
+      if (validDates.length === 0) {
+        showToast('ไม่พบวันทำงานในช่วงวันที่ที่เลือก', 'error');
+        return;
+      }
+
       const previousSnapshot: Record<string, LeaveRecord | undefined> = {};
-      for (const dStr of dates) {
-        previousSnapshot[dStr] = leaveData[empId]?.[dStr];
+      for (const dStr of validDates) {
+        previousSnapshot[dStr] = leaveData[targetEmpId]?.[dStr];
       }
 
       // Optimistic batch update
       setLeaveData((prev) => {
-        const empMap = { ...(prev[empId] ?? {}) };
-        for (const dStr of dates) {
+        const empMap = { ...(prev[targetEmpId] ?? {}) };
+        for (const dStr of validDates) {
           empMap[dStr] = {
-            id: empMap[dStr]?.id,
+            id: buildLeaveDocId(targetEmpId, dStr),
             type,
             duration,
-            remark,
+            remark: cleanRemark,
           };
         }
-        const next: LeaveDataMap = { ...prev, [empId]: empMap };
-        if (!isSupabaseConfigured) {
-          saveLocalFallback(next);
-        }
-        return next;
+        return { ...prev, [targetEmpId]: empMap };
       });
-
       setRangeModalOpen(false);
-      showToast(`ลงวันหยุด ${dates.length} วันทำงาน เรียบร้อยแล้ว`, 'success');
 
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const savedRows = await upsertLeaveEntriesInSupabase(
-            client,
-            dates.map((dStr) => ({
-              emp_id: empId,
-              leave_date: dStr,
-              leave_type: type,
-              duration,
-              remark,
-            }))
-          );
-          if (savedRows.length > 0) {
-            setLeaveData((prev) => {
-              const empMap = { ...(prev[empId] ?? {}) };
-              for (const row of savedRows) {
-                const dt = String(row.leave_date).slice(0, 10);
-                empMap[dt] = {
-                  id: row.id,
-                  type: row.leave_type,
-                  duration: row.duration,
-                  remark: row.remark ?? '',
-                };
-              }
-              return { ...prev, [empId]: empMap };
-            });
-          }
-        } catch (err) {
-          // Roll back all dates in this batch
-          setLeaveData((prev) => {
-            const empMap = { ...(prev[empId] ?? {}) };
-            for (const dStr of dates) {
-              const oldVal = previousSnapshot[dStr];
-              if (oldVal) {
-                empMap[dStr] = oldVal;
-              } else {
-                delete empMap[dStr];
-              }
+      const db = getFirebaseDb();
+      if (!db) {
+        showToast(
+          `อัปเดต ${validDates.length} วันทำงานบนหน้าจอแล้ว (ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง)`,
+          'info'
+        );
+        return;
+      }
+
+      try {
+        await saveBatchLeaveEntries(
+          db,
+          currentUserId,
+          targetEmpId,
+          validDates,
+          type,
+          duration,
+          cleanRemark
+        );
+        showToast(
+          `ลงวันหยุด ${validDates.length} วันทำงาน เรียบร้อยแล้ว`,
+          'success'
+        );
+      } catch (err) {
+        // Roll back all dates in this batch on failure
+        setLeaveData((prev) => {
+          const empMap = { ...(prev[targetEmpId] ?? {}) };
+          for (const dStr of validDates) {
+            const oldVal = previousSnapshot[dStr];
+            if (oldVal) {
+              empMap[dStr] = oldVal;
+            } else {
+              delete empMap[dStr];
             }
-            return { ...prev, [empId]: empMap };
-          });
-          const msg =
-            err instanceof Error ? err.message : 'บันทึกข้อมูลไม่สำเร็จ';
-          showToast(`ไม่สามารถลงวันหยุดต่อเนื่องได้: ${msg}`, 'error');
-        }
+          }
+          return { ...prev, [targetEmpId]: empMap };
+        });
+        const msg =
+          err instanceof Error ? err.message : 'บันทึกข้อมูลไม่สำเร็จ';
+        showToast(`ไม่สามารถลงวันหยุดต่อเนื่องได้: ${msg}`, 'error');
       }
     },
-    [currentUserId, leaveData, saveLocalFallback, showToast]
+    [currentUserId, leaveData, showToast]
   );
 
   // ---------- EXCEL EXPORT ----------
   const handleExportExcel = useCallback(() => {
     try {
-      exportLeaveRecordToExcel(employees, leaveData, holidays);
+      exportLeaveRecordToExcel(EMPLOYEES, leaveData, BOT_HOLIDAYS_2027);
       showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว', 'success');
     } catch {
       showToast('ไม่สามารถส่งออกไฟล์ Excel ได้ กรุณาลองอีกครั้ง', 'error');
     }
-  }, [employees, leaveData, holidays, showToast]);
-
-  // ---------- LOCAL DEMO RESET (Only visible when Supabase is not configured) ----------
-  const handleResetDemoData = useCallback(() => {
-    if (isSupabaseConfigured) return;
-    const seed = getLocalDemoSeedData();
-    setLeaveData(seed);
-    saveLocalFallback(seed);
-    showToast('รีเซ็ตข้อมูลตัวอย่างเรียบร้อยแล้ว', 'info');
-  }, [saveLocalFallback, showToast]);
+  }, [leaveData, showToast]);
 
   return (
     <>
@@ -661,7 +492,7 @@ export function LeaveApp() {
       />
 
       <Header
-        employees={employees}
+        employees={EMPLOYEES}
         currentUser={currentUser}
         currentTab={currentTab}
         currentMonth={currentMonth}
@@ -684,7 +515,7 @@ export function LeaveApp() {
         {loadingData && (
           <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 text-xs text-slate-500 flex items-center gap-2 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-            กำลังโหลดข้อมูลวันลาประจำปี 2027...
+            กำลังซิงค์ข้อมูลวันลาประจำปี 2027...
           </div>
         )}
 
@@ -736,16 +567,6 @@ export function LeaveApp() {
                     ตารางทั้งทีม
                   </button>
                 </div>
-
-                {!isSupabaseConfigured && (
-                  <button
-                    type="button"
-                    onClick={handleResetDemoData}
-                    className="text-[11px] text-slate-400 hover:text-rose-600 transition-colors underline decoration-dotted"
-                  >
-                    รีเซ็ตข้อมูล
-                  </button>
-                )}
               </div>
 
               {/* Desktop Hint (md+) */}
@@ -758,44 +579,38 @@ export function LeaveApp() {
                 </span>
               </div>
 
-              {!isSupabaseConfigured ? (
-                <button
-                  type="button"
-                  onClick={handleResetDemoData}
-                  className="hidden md:inline-block text-slate-400 hover:text-rose-600 transition-colors underline decoration-dotted"
-                >
-                  รีเซ็ตข้อมูลตัวอย่าง
-                </button>
-              ) : (
-                <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      realtimeStatus === 'connected'
-                        ? 'bg-emerald-500'
-                        : realtimeStatus === 'connecting'
-                          ? 'bg-amber-400 animate-pulse'
-                          : 'bg-rose-400'
-                    }`}
-                  />
-                  {realtimeStatus === 'connected'
-                    ? 'อัปเดตข้อมูลทีมแบบเรียลไทม์'
-                    : realtimeStatus === 'connecting'
-                      ? 'กำลังเชื่อมต่อข้อมูลทีม...'
-                      : 'การเชื่อมต่อขาดช่วง'}
-                </span>
-              )}
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    realtimeStatus === 'live'
+                      ? 'bg-emerald-500'
+                      : realtimeStatus === 'connecting'
+                        ? 'bg-amber-400 animate-pulse'
+                        : realtimeStatus === 'offline'
+                          ? 'bg-rose-400'
+                          : 'bg-slate-300'
+                  }`}
+                />
+                {realtimeStatus === 'live'
+                  ? 'อัปเดตข้อมูลทีมแบบเรียลไทม์'
+                  : realtimeStatus === 'connecting'
+                    ? 'กำลังเชื่อมต่อข้อมูลทีม...'
+                    : realtimeStatus === 'offline'
+                      ? 'การเชื่อมต่อขาดช่วง'
+                      : 'รอตั้งค่าการเชื่อมต่อฐานข้อมูล'}
+              </span>
             </div>
 
             {/* MOBILE PERSONAL CALENDAR VIEW (< md when grid mode active) */}
             {mobileCalendarMode === 'grid' && (
               <MobilePersonalCalendar
-                allEmployees={employees}
+                allEmployees={EMPLOYEES}
                 filteredEmployees={filteredEmployees}
                 currentMonth={currentMonth}
                 currentUserId={currentUserId}
                 teamFilter={teamFilter}
                 leaveData={leaveData}
-                holidays={holidays}
+                holidays={BOT_HOLIDAYS_2027}
                 onCellClick={handleCellClick}
               />
             )}
@@ -812,7 +627,7 @@ export function LeaveApp() {
                 currentMonth={currentMonth}
                 currentUserId={currentUserId}
                 leaveData={leaveData}
-                holidays={holidays}
+                holidays={BOT_HOLIDAYS_2027}
                 onCellClick={handleCellClick}
               />
             </div>
@@ -825,7 +640,7 @@ export function LeaveApp() {
             employees={filteredEmployees}
             currentUserId={currentUserId}
             leaveData={leaveData}
-            holidays={holidays}
+            holidays={BOT_HOLIDAYS_2027}
           />
         )}
       </main>
@@ -842,7 +657,7 @@ export function LeaveApp() {
         currentMonth={currentMonth}
         currentUser={currentUser}
         leaveData={leaveData}
-        holidays={holidays}
+        holidays={BOT_HOLIDAYS_2027}
         onClose={() => setRangeModalOpen(false)}
         onSubmit={handleSubmitRange}
       />

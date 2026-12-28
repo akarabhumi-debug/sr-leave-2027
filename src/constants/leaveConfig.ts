@@ -1,14 +1,14 @@
 import type {
   BotHolidayMap,
   Employee,
-  LeaveDataMap,
   LeaveType,
   TeamName,
 } from '@/types/leave';
 
 export const YEAR = 2027;
 export const AUTH_STORAGE_KEY = 'sr_leave_record_2027_current_user';
-export const LOCAL_FALLBACK_STORAGE_KEY = 'sr_leave_record_2027_v3_single';
+export const LEAVE_COLLECTION_NAME = 'leave_entries_2027';
+export const MAX_REMARK_LENGTH = 200;
 
 export const MONTHS_TH = [
   'มกราคม',
@@ -164,8 +164,8 @@ export const TEAM_META: Record<TeamName, TeamMeta> = {
   },
 };
 
-// Exact 17-member roster (Employee ID only — no personal names)
-export const DEFAULT_EMPLOYEES: Employee[] = [
+// Exact 17-member roster (Employee ID only — no personal names; instant load, zero extra Firestore reads)
+export const EMPLOYEES: Employee[] = [
   // Lead (1)
   { id: '11148780', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20 },
   // Team 1 (5)
@@ -190,8 +190,10 @@ export const DEFAULT_EMPLOYEES: Employee[] = [
   { id: '11359775', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15 },
 ];
 
+export const EMPLOYEE_ID_SET = new Set<string>(EMPLOYEES.map((e) => e.id));
+
 // วันหยุดประจำปีของสถาบันการเงิน (BOT) ปี 2027 (พ.ศ. 2570) — 18 วัน
-export const DEFAULT_BOT_HOLIDAYS: BotHolidayMap = {
+export const BOT_HOLIDAYS_2027: BotHolidayMap = {
   '2027-01-01': 'วันขึ้นปีใหม่',
   '2027-02-22': 'ชดเชยวันมาฆบูชา (วันมาฆบูชาตรงกับอาทิตย์ที่ 21 ก.พ.)',
   '2027-04-06': 'วันพระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราชฯ (วันจักรี)',
@@ -211,34 +213,3 @@ export const DEFAULT_BOT_HOLIDAYS: BotHolidayMap = {
   '2027-12-10': 'วันรัฐธรรมนูญ',
   '2027-12-31': 'วันสิ้นปี',
 };
-
-/** Used only when Supabase environment variables are not configured yet */
-export function getLocalDemoSeedData(): LeaveDataMap {
-  return {
-    '11148780': {
-      '2027-01-14': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-01-15': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-01-20': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-02-26': { type: 'V', duration: 'FULL', remark: '' },
-    },
-    '11337557': {
-      '2027-01-05': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-01-06': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-01-14': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-01-26': { type: 'G', duration: 'FULL', remark: 'ติดต่อราชการ' },
-    },
-    '11210754': {
-      '2027-01-15': { type: 'V', duration: 'AM', remark: 'ลาครึ่งเช้า' },
-      '2027-12-01': { type: 'V', duration: 'FULL', remark: '' },
-    },
-    '11284338': {
-      '2027-12-27': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-12-28': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-12-29': { type: 'V', duration: 'FULL', remark: '' },
-      '2027-12-30': { type: 'V', duration: 'FULL', remark: '' },
-    },
-    '30002582': {
-      '2027-01-29': { type: 'V', duration: 'FULL', remark: '' },
-    },
-  };
-}

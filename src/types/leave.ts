@@ -10,7 +10,7 @@ export type TabMode = 'calendar' | 'summary';
 
 export type MobileCalendarMode = 'grid' | 'matrix';
 
-export type RealtimeStatus = 'connecting' | 'connected' | 'disconnected' | 'local';
+export type RealtimeStatus = 'connecting' | 'live' | 'offline' | 'unconfigured';
 
 export interface Employee {
   id: string;
@@ -20,22 +20,7 @@ export interface Employee {
   quota_2027: number;
 }
 
-export interface BotHoliday {
-  holiday_date: string;
-  name_th: string;
-}
-
 export type BotHolidayMap = Record<string, string>;
-
-export interface LeaveEntryRow {
-  id?: string;
-  emp_id: string;
-  leave_date: string;
-  leave_type: LeaveType;
-  duration: LeaveDuration;
-  remark: string | null;
-  updated_at?: string;
-}
 
 export interface LeaveRecord {
   id?: string;

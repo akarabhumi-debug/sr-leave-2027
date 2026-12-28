@@ -5,7 +5,7 @@ import {
   MONTHS_SHORT_TH,
   MONTHS_TH,
   YEAR,
-} from '@/lib/constants';
+} from '@/constants/leaveConfig';
 import {
   daysInMonth,
   durationWeight,

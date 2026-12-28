@@ -4,7 +4,6 @@ import type {
   EmployeeStats,
   LeaveDataMap,
   LeaveDuration,
-  LeaveEntryRow,
   MonthKpiStats,
   TeamFilter,
   TeamName,
@@ -15,7 +14,7 @@ import {
   TEAM_ORDER,
   YEAR,
   type TeamMeta,
-} from '@/lib/constants';
+} from '@/constants/leaveConfig';
 
 export const pad2 = (n: number): string => String(n).padStart(2, '0');
 
@@ -41,24 +40,6 @@ export function getHolidayName(
   dateStr: string
 ): string | null {
   return holidays[dateStr] ?? null;
-}
-
-export function rowsToLeaveDataMap(rows: LeaveEntryRow[]): LeaveDataMap {
-  const map: LeaveDataMap = {};
-  for (const row of rows) {
-    const dateKey = String(row.leave_date).slice(0, 10);
-    if (!dateKey.startsWith(`${YEAR}-`)) continue;
-    if (!map[row.emp_id]) {
-      map[row.emp_id] = {};
-    }
-    map[row.emp_id][dateKey] = {
-      id: row.id,
-      type: row.leave_type,
-      duration: row.duration,
-      remark: row.remark ?? '',
-    };
-  }
-  return map;
 }
 
 export function getFilteredEmployees(

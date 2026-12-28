@@ -8,7 +8,12 @@ import type {
   LeaveDuration,
   LeaveType,
 } from '@/types/leave';
-import { LEAVE_TYPE_LIST, LEAVE_TYPES, YEAR } from '@/lib/constants';
+import {
+  LEAVE_TYPE_LIST,
+  LEAVE_TYPES,
+  MAX_REMARK_LENGTH,
+  YEAR,
+} from '@/constants/leaveConfig';
 import {
   durationWeight,
   formatDayCount,
@@ -270,6 +275,7 @@ export function QuickRangeModal({
             <input
               id="rangeRemark"
               type="text"
+              maxLength={MAX_REMARK_LENGTH}
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               placeholder="ระบุเหตุผลเพิ่มเติม (ถ้ามี)"

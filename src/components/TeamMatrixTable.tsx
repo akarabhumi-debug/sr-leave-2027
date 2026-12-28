@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { BotHolidayMap, Employee, LeaveDataMap } from '@/types/leave';
-import { DAYS_SHORT_TH, LEAVE_TYPES, YEAR } from '@/lib/constants';
+import { DAYS_SHORT_TH, LEAVE_TYPES, YEAR } from '@/constants/leaveConfig';
 import {
   daysInMonth,
   durationWeight,

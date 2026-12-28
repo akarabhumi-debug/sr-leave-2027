@@ -6,9 +6,10 @@ import {
   DAYS_SHORT_TH,
   LEAVE_TYPE_LIST,
   LEAVE_TYPES,
+  MAX_REMARK_LENGTH,
   MONTHS_TH,
   YEAR,
-} from '@/lib/constants';
+} from '@/constants/leaveConfig';
 
 export interface PopoverTarget {
   empId: string;
@@ -235,6 +236,7 @@ export function LeavePopover({
           <input
             id="popRemark"
             type="text"
+            maxLength={MAX_REMARK_LENGTH}
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
             onKeyDown={(e) => {

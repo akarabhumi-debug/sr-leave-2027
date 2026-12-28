@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { MonthKpiStats, TeamFilter } from '@/types/leave';
-import { MONTHS_SHORT_TH } from '@/lib/constants';
+import { MONTHS_SHORT_TH } from '@/constants/leaveConfig';
 import { formatDayCount } from '@/lib/leave-utils';
 
 interface KpiStripProps {
