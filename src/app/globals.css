@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent unintended horizontal page scroll while preserving position: sticky */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Custom subtle scrollbars for matrix table */
 .table-scroll {
   -webkit-overflow-scrolling: touch;
@@ -31,7 +37,7 @@
   scrollbar-width: none;
 }
 
-/* Smooth sticky shadow */
+/* Smooth sticky shadows */
 .sticky-col-shadow {
   box-shadow: 4px 0 10px -4px rgba(15, 23, 42, 0.08);
 }

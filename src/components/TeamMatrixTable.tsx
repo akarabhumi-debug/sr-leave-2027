@@ -87,17 +87,17 @@ export function TeamMatrixTable({
             return (
               <th
                 key={d}
-                className={`sticky top-0 z-20 text-center px-1 py-2 min-w-[34px] sm:min-w-[36px] border-r border-b border-slate-200/80 ${thClass}`}
+                className={`sticky top-0 z-20 text-center px-1 py-2 min-w-[36px] sm:min-w-[38px] border-r border-b border-slate-200/80 ${thClass}`}
                 title={holiday ?? undefined}
               >
-                <div className="font-bold text-[11px] leading-tight">{d}</div>
-                <div className="text-[10px] font-medium opacity-80 leading-tight">
+                <div className="font-bold text-xs tabular-nums leading-snug">{d}</div>
+                <div className="text-[11px] font-medium opacity-80 leading-normal">
                   {DAYS_SHORT_TH[dow]}
                 </div>
               </th>
             );
           })}
-          <th className="sticky top-0 z-20 text-center px-2 py-2.5 min-w-[56px] font-semibold bg-slate-50 text-slate-600 border-b border-slate-200">
+          <th className="sticky top-0 z-20 text-center px-2.5 py-2.5 min-w-[64px] font-semibold leading-normal bg-slate-50 text-slate-600 border-b border-slate-200">
             รวมเดือนนี้
           </th>
         </tr>

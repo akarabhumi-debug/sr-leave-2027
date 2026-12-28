@@ -36,12 +36,12 @@ export function AnnualSummaryView({
       id="summaryView"
       className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
     >
-      <div className="px-4 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">
+          <h2 className="text-sm font-bold text-slate-900 leading-snug">
             สรุปวันลาทั้งปี 2027 (Annual Summary &amp; 50% Rule Tracker)
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 leading-relaxed mt-0.5">
             คำนวณเฉพาะสิทธิ์ประจำปี 2027 (Quota 2027) และสัดส่วนการลาพักร้อนครึ่งปีแรก
             (ม.ค.–มิ.ย.)
           </p>

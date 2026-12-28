@@ -115,9 +115,9 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
       aria-modal="true"
       aria-labelledby="loginDialogTitle"
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-pop">
-        <div className="px-6 pt-6 pb-4 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md mx-auto mb-3">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-md overflow-hidden animate-pop">
+        <div className="px-6 pt-7 pb-4 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md mx-auto mb-3.5">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-6 h-6"
@@ -135,18 +135,18 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
           </div>
           <h2
             id="loginDialogTitle"
-            className="text-lg font-bold text-slate-900"
+            className="text-lg font-bold text-slate-900 leading-snug"
           >
             เข้าสู่ระบบลงวันหยุด 2027
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 leading-relaxed mt-1.5">
             กรอกรหัสพนักงาน 8 หลัก (Employee ID) เพื่อดูตารางทีมและจัดการวันลาของตนเอง
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 pb-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-2 text-center">
+            <label className="block text-xs font-semibold text-slate-700 leading-normal mb-2.5 text-center">
               รหัสพนักงาน 8 หลัก (Employee ID)
             </label>
             <div id="empIdBoxes" className="grid grid-cols-8 gap-1.5 sm:gap-2">
@@ -168,7 +168,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
                   onKeyDown={(e) => handleKeyDown(idx, e)}
                   onPaste={handlePaste}
                   aria-label={`รหัสพนักงาน หลักที่ ${idx + 1}`}
-                  className="emp-digit-box w-full h-11 sm:h-12 text-center text-base sm:text-lg font-bold font-mono text-slate-900 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition-all disabled:opacity-60"
+                  className="emp-digit-box w-full h-11 sm:h-12 text-center text-base sm:text-lg font-bold font-mono tabular-nums text-slate-900 rounded-xl border border-slate-300 bg-slate-50/70 hover:border-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/35 focus:border-indigo-600 transition-all disabled:opacity-60"
                 />
               ))}
             </div>
@@ -176,7 +176,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
               <p
                 id="loginError"
                 role="alert"
-                className="mt-2 text-xs text-rose-600 font-medium text-center"
+                className="mt-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 font-medium leading-relaxed text-center"
               >
                 {errorMsg}
               </p>
@@ -187,7 +187,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
             id="loginSubmitBtn"
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[46px] py-2.5 rounded-xl text-sm font-semibold leading-normal text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting ? 'กำลังตรวจสอบรหัสพนักงาน...' : 'เข้าสู่ระบบ'}
           </button>

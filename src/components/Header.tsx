@@ -43,13 +43,13 @@ export function Header({
   const isCalendarTab = currentTab === 'calendar';
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 md:sticky md:top-0 z-30 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 sm:py-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           {/* Brand / Title */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="w-5 h-5"
@@ -66,15 +66,15 @@ export function Header({
                 </svg>
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="text-sm sm:text-lg font-bold text-slate-900 leading-tight truncate">
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                  <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-snug tracking-tight">
                     System Resolution — Leave 2027
                   </h1>
                   {realtimeStatus === 'live' && (
                     <span
                       id="liveSyncBadge"
                       title="ซิงค์ข้อมูลอัตโนมัติแบบเรียลไทม์ทั้งทีม"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold leading-normal bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       Live Sync
@@ -83,7 +83,7 @@ export function Header({
                   {realtimeStatus === 'connecting' && (
                     <span
                       id="liveSyncBadge"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold leading-normal bg-amber-50 text-amber-700 border border-amber-200 shrink-0"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                       Syncing
@@ -93,7 +93,7 @@ export function Header({
                     <span
                       id="liveSyncBadge"
                       title="ออฟไลน์ — ระบบจะซิงค์ข้อมูลอัตโนมัติเมื่อกลับมาออนไลน์"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold leading-normal bg-rose-50 text-rose-700 border border-rose-200 shrink-0"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                       Offline
@@ -110,14 +110,15 @@ export function Header({
             {currentUser && (
               <div
                 id="userBadgeBox"
-                className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-xs"
+                className="inline-flex items-center justify-between gap-2 pl-3 pr-1.5 py-1 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs leading-normal w-full sm:w-auto"
               >
-                <div className="flex items-center gap-1.5 text-indigo-800">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600" />
-                  <span className="text-indigo-500 font-medium hidden sm:inline">
-                    รหัส:
-                  </span>
-                  <span id="currentUserLabel" className="font-bold font-mono">
+                <div className="flex items-center gap-1.5 text-indigo-900 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
+                  <span className="text-indigo-600 font-medium">รหัส:</span>
+                  <span
+                    id="currentUserLabel"
+                    className="font-bold font-mono tabular-nums truncate"
+                  >
                     {currentUser.id} ({currentUser.team})
                   </span>
                 </div>
@@ -126,25 +127,25 @@ export function Header({
                   type="button"
                   onClick={onLogout}
                   title="ออกจากระบบ / เปลี่ยนรหัสพนักงาน"
-                  className="px-2 py-1 rounded-lg bg-white text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-indigo-100 font-medium transition-colors"
+                  className="min-h-[40px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-lg bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 border border-indigo-100 font-semibold leading-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 active:scale-[0.98] shrink-0"
                 >
                   เปลี่ยน
                 </button>
               </div>
             )}
 
-            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
               {/* Quick Add Range Button */}
               <button
                 id="quickRangeBtn"
                 type="button"
                 onClick={onOpenRangeModal}
                 disabled={!currentUser}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-4 h-4"
+                  className="w-4 h-4 shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -165,11 +166,11 @@ export function Header({
                 type="button"
                 onClick={onExportExcel}
                 title="ส่งออกข้อมูลเป็นไฟล์ Excel (.xlsx)"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:text-emerald-700 hover:border-emerald-300 active:scale-[0.98] transition-all shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium leading-normal bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:text-emerald-700 hover:border-emerald-300 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-1"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="w-4 h-4 text-emerald-600"
+                  className="w-4 h-4 text-emerald-600 shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -182,22 +183,28 @@ export function Header({
                   />
                 </svg>
                 <span className="hidden sm:inline">Export Excel</span>
-                <span className="sm:hidden">Excel</span>
+                <span className="sm:hidden">Export Excel</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Sub Toolbar: Tabs + Month Selector + Team Filter + Legend */}
-        <div className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 sm:gap-3">
+        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 sm:gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5">
             {/* Main Navigation Tabs */}
-            <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto">
+            <div
+              role="tablist"
+              aria-label="มุมมองตารางวันลา"
+              className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 w-full sm:w-auto"
+            >
               <button
                 id="tabCalendarBtn"
+                role="tab"
+                aria-selected={isCalendarTab}
                 type="button"
                 onClick={() => onSwitchTab('calendar')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                   isCalendarTab
                     ? 'bg-white text-indigo-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -207,9 +214,11 @@ export function Header({
               </button>
               <button
                 id="tabSummaryBtn"
+                role="tab"
+                aria-selected={!isCalendarTab}
                 type="button"
                 onClick={() => onSwitchTab('summary')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                   !isCalendarTab
                     ? 'bg-white text-indigo-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -229,7 +238,7 @@ export function Header({
                   id="prevMonthBtn"
                   type="button"
                   onClick={() => onChangeMonth(-1)}
-                  className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shrink-0"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0"
                   aria-label="เดือนก่อนหน้า"
                 >
                   <svg
@@ -252,7 +261,7 @@ export function Header({
                   value={currentMonth}
                   onChange={(e) => onSelectMonth(parseInt(e.target.value, 10))}
                   aria-label="เลือกเดือน"
-                  className="flex-1 sm:flex-none text-sm font-semibold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
                 >
                   {MONTHS_TH.map((m, idx) => (
                     <option key={m} value={idx}>
@@ -264,7 +273,7 @@ export function Header({
                   id="nextMonthBtn"
                   type="button"
                   onClick={() => onChangeMonth(1)}
-                  className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shrink-0"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0"
                   aria-label="เดือนถัดไป"
                 >
                   <svg
@@ -290,7 +299,7 @@ export function Header({
               id="teamFilterSelect"
               value={teamFilter}
               onChange={(e) => onTeamFilterChange(e.target.value as TeamFilter)}
-              className="w-full sm:w-auto text-xs sm:text-sm font-semibold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
               aria-label="กรองตามทีม"
             >
               <option value="ALL">ทุกทีม ({employees.length} คน)</option>
@@ -305,21 +314,21 @@ export function Header({
             </select>
           </div>
 
-          {/* Leave Type Legend (Horizontally scrollable on mobile) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap text-[11px] font-medium text-slate-600">
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+          {/* Leave Type Legend */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-0.5 sm:py-0 text-xs font-medium leading-normal text-slate-600">
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="font-bold">V</span> พักร้อน
             </span>
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
               <span className="font-bold">S</span> ลาป่วย
             </span>
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">
               <span className="font-bold">G</span> ลากิจ
             </span>
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">
               <span className="font-bold">T</span> อบรม
             </span>
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
               <span className="w-2 h-2 rounded-full bg-rose-400" /> วันหยุด BOT
             </span>
           </div>

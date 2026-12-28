@@ -129,20 +129,20 @@ export function LeavePopover({
             ? { left: `${desktopPos.left}px`, top: `${desktopPos.top}px` }
             : undefined
         }
-        className="fixed z-50 w-full sm:w-72 inset-x-0 bottom-0 sm:inset-auto bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl sm:shadow-xl border-t sm:border border-slate-200 p-5 pb-7 sm:p-3.5 animate-pop mobile-bottom-sheet"
+        className="fixed z-50 w-full sm:w-72 inset-x-0 bottom-0 sm:inset-auto bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl sm:shadow-xl border-t sm:border border-slate-200 p-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-4 animate-pop mobile-bottom-sheet"
       >
         {/* Mobile drag handle */}
         <div className="sm:hidden w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3" />
 
-        <div className="flex items-start justify-between gap-2 mb-3 sm:mb-2.5">
+        <div className="flex items-start justify-between gap-2 mb-3.5 sm:mb-3">
           <div>
             <div
               id="popEmpName"
-              className="text-base sm:text-sm font-bold text-slate-900 font-mono"
+              className="text-base sm:text-sm font-bold text-slate-900 font-mono tabular-nums leading-snug"
             >
               {target.empId}
             </div>
-            <div id="popDateLabel" className="text-xs text-slate-500">
+            <div id="popDateLabel" className="text-xs text-slate-500 leading-normal mt-0.5">
               {dateLabel}
             </div>
           </div>
@@ -150,7 +150,7 @@ export function LeavePopover({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="p-1.5 sm:p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] -mt-1.5 -mr-1.5 sm:mt-0 sm:mr-0 flex items-center justify-center rounded-xl sm:rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -170,8 +170,8 @@ export function LeavePopover({
         </div>
 
         {/* Duration Toggle */}
-        <div className="mb-3">
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+        <div className="mb-3.5 sm:mb-3">
+          <label className="block text-xs sm:text-[11px] font-semibold text-slate-500 leading-normal mb-1.5">
             ระยะเวลา
           </label>
           <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
@@ -182,10 +182,10 @@ export function LeavePopover({
                   key={opt.value}
                   type="button"
                   onClick={() => setDuration(opt.value)}
-                  className={`py-2 sm:py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold transition-all ${
+                  className={`min-h-[40px] sm:min-h-[32px] py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                     active
                       ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {opt.label}
@@ -196,8 +196,8 @@ export function LeavePopover({
         </div>
 
         {/* Leave Type Grid */}
-        <div className="mb-3">
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+        <div className="mb-3.5 sm:mb-3">
+          <label className="block text-xs sm:text-[11px] font-semibold text-slate-500 leading-normal mb-1.5">
             ประเภทการลา
           </label>
           <div className="grid grid-cols-4 gap-1.5">
@@ -209,14 +209,14 @@ export function LeavePopover({
                   key={code}
                   type="button"
                   onClick={() => setType(code)}
-                  className={`py-2.5 sm:py-2 rounded-xl border text-center transition-all ${
+                  className={`min-h-[52px] sm:min-h-[44px] py-2 rounded-xl border text-center transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                     active
                       ? `${meta.active} shadow-sm`
                       : `${meta.bg} ${meta.text} ${meta.border} hover:opacity-90`
                   }`}
                 >
-                  <div className="font-bold text-xs">{meta.code}</div>
-                  <div className="text-[10px] sm:text-[9px] leading-tight">
+                  <div className="font-bold text-xs leading-snug">{meta.code}</div>
+                  <div className="text-[11px] sm:text-[10px] leading-normal">
                     {meta.shortTh}
                   </div>
                 </button>
@@ -229,7 +229,7 @@ export function LeavePopover({
         <div className="mb-4 sm:mb-3">
           <label
             htmlFor="popRemark"
-            className="block text-[11px] font-semibold text-slate-500 mb-1"
+            className="block text-xs sm:text-[11px] font-semibold text-slate-500 leading-normal mb-1.5"
           >
             Remark (หมายเหตุ)
           </label>
@@ -252,7 +252,7 @@ export function LeavePopover({
               }
             }}
             placeholder="เช่น ธุระส่วนตัว / ลาครึ่งเช้า"
-            className="w-full px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs rounded-xl sm:rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+            className="w-full min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs leading-normal rounded-xl sm:rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
           />
         </div>
 
@@ -263,7 +263,7 @@ export function LeavePopover({
               id="popDeleteBtn"
               type="button"
               onClick={() => onDelete(target.empId, target.dateStr)}
-              className="px-3 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors"
+              className="min-h-[44px] sm:min-h-[34px] px-3.5 sm:px-2.5 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold leading-normal text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40"
             >
               ลบวันลา
             </button>
@@ -272,7 +272,7 @@ export function LeavePopover({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2.5 sm:px-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100"
+              className="min-h-[44px] sm:min-h-[34px] px-4 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium leading-normal text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
             >
               ยกเลิก
             </button>
@@ -288,7 +288,7 @@ export function LeavePopover({
                   remark.trim()
                 )
               }
-              className="px-5 py-2.5 sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+              className="min-h-[44px] sm:min-h-[34px] px-5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold leading-normal text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1"
             >
               บันทึก
             </button>

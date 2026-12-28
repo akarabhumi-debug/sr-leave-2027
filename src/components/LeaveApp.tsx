@@ -514,11 +514,11 @@ export function LeaveApp() {
         onTeamFilterChange={handleTeamFilterChange}
       />
 
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4">
         {loadingData && (
-          <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 text-xs text-slate-500 flex items-center gap-2 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-            กำลังซิงค์ข้อมูลวันลาประจำปี 2027...
+          <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 text-xs leading-relaxed text-slate-600 flex items-center gap-2.5 shadow-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping shrink-0" />
+            <span>กำลังซิงค์ข้อมูลวันลาประจำปี 2027...</span>
           </div>
         )}
 
@@ -538,12 +538,12 @@ export function LeaveApp() {
         {currentTab === 'calendar' && (
           <section
             id="calendarView"
-            className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+            className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden"
           >
-            <div className="px-3 sm:px-4 py-2.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div className="px-3 sm:px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs leading-normal text-slate-600">
               {/* Mobile View Switcher (< md) */}
               <div className="flex md:hidden items-center justify-between w-full gap-2">
-                <div className="inline-flex p-0.5 rounded-lg bg-slate-200/80">
+                <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-200/80 w-full">
                   <button
                     id="mobModeGridBtn"
                     type="button"
@@ -551,10 +551,10 @@ export function LeaveApp() {
                       setMobileCalendarMode('grid');
                       setPopoverTarget(null);
                     }}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                       mobileCalendarMode === 'grid'
                         ? 'bg-white text-indigo-700 shadow-sm'
-                        : 'text-slate-600'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     ปฏิทินของฉัน
@@ -566,10 +566,10 @@ export function LeaveApp() {
                       setMobileCalendarMode('matrix');
                       setPopoverTarget(null);
                     }}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
                       mobileCalendarMode === 'matrix'
                         ? 'bg-white text-indigo-700 shadow-sm'
-                        : 'text-slate-600'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     ตารางทั้งทีม
@@ -578,16 +578,16 @@ export function LeaveApp() {
               </div>
 
               {/* Desktop Hint (md+) */}
-              <div className="hidden md:flex items-center gap-2">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700">
+              <div className="hidden md:flex items-center gap-2.5">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-indigo-100 text-indigo-700">
                   ตารางวันลารายเดือน 2027
                 </span>
-                <span>
+                <span className="leading-relaxed">
                   คลิกที่ช่องวันที่ในแถวของตนเอง (ไฮไลต์สีม่วง) เพื่อเพิ่ม/แก้ไขวันลา
                 </span>
               </div>
 
-              <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs leading-normal text-slate-500">
                 <span
                   className={`w-2 h-2 rounded-full ${
                     realtimeStatus === 'live'

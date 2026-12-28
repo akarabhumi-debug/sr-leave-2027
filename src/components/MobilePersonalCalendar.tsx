@@ -96,17 +96,17 @@ export function MobilePersonalCalendar({
     <div id="mobileCalendarWrapper" className="md:hidden p-3 space-y-4">
       {/* Logged-in User Quick Status Card */}
       {myEmp && myStats && (
-        <div className="rounded-xl bg-indigo-50/90 border border-indigo-200 p-3 flex items-center justify-between gap-2">
-          <div>
-            <div className="text-[11px] text-indigo-600 font-medium">
+        <div className="rounded-2xl bg-indigo-50/90 border border-indigo-200 p-3.5 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs text-indigo-700 font-medium leading-normal">
               แตะที่วันทำงานเพื่อลง/แก้ไขวันลา
             </div>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-sm font-bold text-indigo-950 font-mono">
+            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+              <span className="text-sm font-bold text-indigo-950 font-mono tabular-nums">
                 รหัส {myEmp.id}
               </span>
               <span
-                className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-md border text-[11px] font-bold leading-normal ${
                   TEAM_META[myEmp.team].badge
                 }`}
               >
@@ -114,12 +114,12 @@ export function MobilePersonalCalendar({
               </span>
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-[10px] text-indigo-600 font-medium">
+          <div className="text-right shrink-0">
+            <div className="text-[11px] text-indigo-600 font-medium leading-normal">
               พักร้อนคงเหลือ
             </div>
             <div
-              className={`text-base font-bold ${
+              className={`text-lg font-bold tabular-nums leading-snug ${
                 myStats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
               }`}
             >
@@ -134,7 +134,7 @@ export function MobilePersonalCalendar({
 
       {/* 7-Column Personal Calendar Grid */}
       <div>
-        <div className="grid grid-cols-7 gap-1 mb-1 text-center text-[11px] font-semibold">
+        <div className="grid grid-cols-7 gap-1 mb-1.5 text-center text-xs font-semibold leading-normal">
           {DAYS_SHORT_TH.map((dLabel, idx) => (
             <div
               key={dLabel}
@@ -153,7 +153,7 @@ export function MobilePersonalCalendar({
 
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: firstDow }, (_, idx) => (
-            <div key={`pad-${idx}`} className="h-14 rounded-xl bg-slate-50/50" />
+            <div key={`pad-${idx}`} className="h-16 rounded-xl bg-slate-50/50" />
           ))}
 
           {Array.from({ length: totalDays }, (_, idx) => {
@@ -168,13 +168,13 @@ export function MobilePersonalCalendar({
               return (
                 <div
                   key={d}
-                  className="h-14 rounded-xl bg-rose-50 border border-rose-200/80 p-1 flex flex-col items-center justify-between"
+                  className="h-16 rounded-xl bg-rose-50 border border-rose-200/80 p-1.5 flex flex-col items-center justify-between"
                   title={holiday}
                 >
-                  <span className="text-[11px] font-bold text-rose-600 leading-none">
+                  <span className="text-xs font-bold tabular-nums text-rose-600 leading-snug">
                     {d}
                   </span>
-                  <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-rose-100 text-rose-600 leading-none">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 leading-normal">
                     BOT
                   </span>
                 </div>
@@ -185,9 +185,9 @@ export function MobilePersonalCalendar({
               return (
                 <div
                   key={d}
-                  className="h-14 rounded-xl bg-slate-100/80 border border-slate-200/50 p-1 flex flex-col items-center justify-start"
+                  className="h-16 rounded-xl bg-slate-100/80 border border-slate-200/50 p-1.5 flex flex-col items-center justify-start"
                 >
-                  <span className="text-[11px] font-medium text-slate-400 leading-none">
+                  <span className="text-xs font-medium tabular-nums text-slate-400 leading-snug">
                     {d}
                   </span>
                 </div>
@@ -201,7 +201,7 @@ export function MobilePersonalCalendar({
             const cellBg =
               myEntry && meta
                 ? `${meta.bg} ${meta.border}`
-                : 'bg-white border-slate-200 active:bg-indigo-50';
+                : 'bg-white border-slate-200 hover:border-indigo-300 active:bg-indigo-50';
 
             return (
               <button
@@ -216,29 +216,29 @@ export function MobilePersonalCalendar({
                     e.currentTarget.getBoundingClientRect()
                   );
                 }}
-                className={`day-cell h-14 rounded-xl border ${cellBg} p-1 flex flex-col items-center justify-between transition-all text-center`}
+                className={`day-cell h-16 rounded-xl border ${cellBg} p-1 flex flex-col items-center justify-between transition-all text-center active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40`}
               >
                 <span
-                  className={`text-[11px] font-bold ${
+                  className={`text-xs font-bold tabular-nums ${
                     myEntry && meta ? meta.text : 'text-slate-700'
-                  } leading-none`}
+                  } leading-snug`}
                 >
                   {d}
                 </span>
                 {myEntry && meta ? (
                   <span
-                    className={`text-[10px] font-extrabold ${meta.text} leading-none`}
+                    className={`text-[11px] font-extrabold ${meta.text} leading-snug`}
                   >
                     {meta.code}
                     {halfTag}
                   </span>
                 ) : (
-                  <span className="text-[9px] text-slate-300 leading-none">
+                  <span className="text-[10px] text-slate-300 leading-snug">
                     -
                   </span>
                 )}
                 <span
-                  className={`text-[9px] leading-none ${
+                  className={`text-[10px] leading-snug ${
                     teamOff.length > 0
                       ? 'text-indigo-600 font-semibold'
                       : 'text-transparent'
