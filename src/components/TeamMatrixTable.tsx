@@ -139,16 +139,16 @@ export function TeamMatrixTable({
               }
 
               const rowBg = isMe
-                ? 'bg-indigo-100/90'
+                ? 'bg-brand-100/80'
                 : 'bg-white hover:bg-slate-50/60';
               const stickyBg = isMe
-                ? 'bg-indigo-100 border-l-4 border-l-indigo-600'
+                ? 'bg-brand-100 border-l-4 border-l-brand-500'
                 : 'bg-white';
               const rowBorderY = isMe
-                ? 'border-y-2 border-y-indigo-500'
+                ? 'border-y-2 border-y-brand-400'
                 : 'border-b border-slate-100';
               const idBorderY = isMe
-                ? 'border-y-2 border-y-indigo-500'
+                ? 'border-y-2 border-y-brand-400'
                 : 'border-b border-slate-200';
 
               return (
@@ -159,14 +159,14 @@ export function TeamMatrixTable({
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`font-mono font-bold text-xs ${
-                          isMe ? 'text-indigo-950' : 'text-slate-800'
+                          isMe ? 'text-brand-950' : 'text-slate-800'
                         }`}
                       >
                         {emp.id}
                       </span>
                       {isMe && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold shadow-sm">
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-200" />
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-brand-400 text-brand-950 text-[10px] font-bold shadow-sm">
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand-950" />
                           คุณ
                         </span>
                       )}
@@ -175,7 +175,7 @@ export function TeamMatrixTable({
 
                   <td
                     className={`text-center px-1.5 py-2 border-r border-slate-200 ${idBorderY} ${
-                      isMe ? 'bg-indigo-100/90 font-bold' : 'font-semibold'
+                      isMe ? 'bg-brand-100/80 font-bold' : 'font-semibold'
                     } ${
                       stats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                     }`}
@@ -205,7 +205,7 @@ export function TeamMatrixTable({
                         <td
                           key={d}
                           className={`border-r border-slate-100 ${rowBorderY} ${
-                            isMe ? 'bg-indigo-200/45' : 'bg-slate-100/70'
+                            isMe ? 'bg-brand-200/45' : 'bg-slate-100/70'
                           }`}
                         />
                       );
@@ -263,7 +263,7 @@ export function TeamMatrixTable({
                         <div
                           className={`mx-auto w-7 h-6 rounded-md ${
                             isMe
-                              ? 'border border-dashed border-indigo-300/90 bg-white/75'
+                              ? 'border border-dashed border-brand-500/80 bg-white/75'
                               : ''
                           }`}
                         />
@@ -273,12 +273,12 @@ export function TeamMatrixTable({
 
                   <td
                     className={`text-center px-2 py-2 ${rowBorderY} ${
-                      isMe ? 'bg-indigo-100/90' : ''
+                      isMe ? 'bg-brand-100/80' : ''
                     } font-bold ${
                       monthSum > 0
-                        ? 'text-indigo-700'
+                        ? 'text-brand-700'
                         : isMe
-                          ? 'text-indigo-400'
+                          ? 'text-brand-600'
                           : 'text-slate-300'
                     }`}
                   >
@@ -325,7 +325,7 @@ export function TeamMatrixTable({
               <td
                 key={d}
                 className={`sticky bottom-0 z-20 text-center py-2 border-t-2 border-r border-slate-200 bg-slate-50 ${
-                  cnt > 0 ? 'text-indigo-700 font-bold' : 'text-slate-300'
+                  cnt > 0 ? 'text-brand-700 font-bold' : 'text-slate-300'
                 }`}
               >
                 {cnt > 0 ? cnt : '-'}

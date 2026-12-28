@@ -150,7 +150,7 @@ export function LeavePopover({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] -mt-1.5 -mr-1.5 sm:mt-0 sm:mr-0 flex items-center justify-center rounded-xl sm:rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] -mt-1.5 -mr-1.5 sm:mt-0 sm:mr-0 flex items-center justify-center rounded-xl sm:rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -182,9 +182,9 @@ export function LeavePopover({
                   key={opt.value}
                   type="button"
                   onClick={() => setDuration(opt.value)}
-                  className={`min-h-[40px] sm:min-h-[32px] py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                  className={`min-h-[40px] sm:min-h-[32px] py-1.5 rounded-lg text-xs sm:text-[11px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                     active
-                      ? 'bg-white text-indigo-700 shadow-sm'
+                      ? 'bg-white text-brand-800 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -209,7 +209,7 @@ export function LeavePopover({
                   key={code}
                   type="button"
                   onClick={() => setType(code)}
-                  className={`min-h-[52px] sm:min-h-[44px] py-2 rounded-xl border text-center transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                  className={`min-h-[52px] sm:min-h-[44px] py-2 rounded-xl border text-center transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                     active
                       ? `${meta.active} shadow-sm`
                       : `${meta.bg} ${meta.text} ${meta.border} hover:opacity-90`
@@ -252,7 +252,7 @@ export function LeavePopover({
               }
             }}
             placeholder="เช่น ธุระส่วนตัว / ลาครึ่งเช้า"
-            className="w-full min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs leading-normal rounded-xl sm:rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+            className="w-full min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs leading-normal rounded-xl sm:rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
           />
         </div>
 
@@ -272,7 +272,7 @@ export function LeavePopover({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] sm:min-h-[34px] px-4 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium leading-normal text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+              className="min-h-[44px] sm:min-h-[34px] px-4 sm:px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium leading-normal text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50"
             >
               ยกเลิก
             </button>
@@ -288,7 +288,7 @@ export function LeavePopover({
                   remark.trim()
                 )
               }
-              className="min-h-[44px] sm:min-h-[34px] px-5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold leading-normal text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1"
+              className="min-h-[44px] sm:min-h-[34px] px-5 sm:px-4 py-2 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold leading-normal text-brand-950 bg-brand-400 hover:bg-brand-500 active:scale-[0.98] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1"
             >
               บันทึก
             </button>

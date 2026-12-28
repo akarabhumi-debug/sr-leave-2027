@@ -64,7 +64,7 @@ export function AnnualSummaryView({
               key={emp.id}
               className={`rounded-2xl p-3.5 ${
                 isMe
-                  ? 'bg-indigo-50 border-2 border-indigo-500 ring-2 ring-indigo-500/20 shadow-md'
+                  ? 'bg-brand-50 border-2 border-brand-400 ring-2 ring-brand-400/25 shadow-md'
                   : 'bg-white border border-slate-200 shadow-sm'
               }`}
             >
@@ -72,7 +72,7 @@ export function AnnualSummaryView({
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span
                     className={`font-bold font-mono text-sm ${
-                      isMe ? 'text-indigo-900' : 'text-slate-900'
+                      isMe ? 'text-brand-950' : 'text-slate-900'
                     }`}
                   >
                     {emp.id}
@@ -83,7 +83,7 @@ export function AnnualSummaryView({
                     {tMeta.label}
                   </span>
                   {isMe && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded-md bg-brand-400 text-brand-950 text-[9px] font-bold">
                       คุณ
                     </span>
                   )}
@@ -231,10 +231,10 @@ export function AnnualSummaryView({
                     s.pctH1 >= 50 ? 'bg-emerald-500' : 'bg-amber-400';
 
                   const rowBorderY = isMe
-                    ? 'border-y-2 border-y-indigo-500'
+                    ? 'border-y-2 border-y-brand-400'
                     : 'border-b border-slate-100';
                   const idBorderY = isMe
-                    ? 'border-y-2 border-y-indigo-500'
+                    ? 'border-y-2 border-y-brand-400'
                     : 'border-b border-slate-200';
 
                   return (
@@ -242,26 +242,26 @@ export function AnnualSummaryView({
                       key={emp.id}
                       className={`${
                         isMe
-                          ? 'bg-indigo-100/90'
+                          ? 'bg-brand-100/80'
                           : 'bg-white hover:bg-slate-50/60'
                       } transition-colors`}
                     >
                       <td
                         className={`px-3 py-2.5 border-r border-slate-200 ${idBorderY} ${
-                          isMe ? 'border-l-4 border-l-indigo-600 bg-indigo-100' : ''
+                          isMe ? 'border-l-4 border-l-brand-500 bg-brand-100' : ''
                         }`}
                       >
                         <div className="flex items-center gap-1.5">
                           <span
                             className={`font-mono font-bold ${
-                              isMe ? 'text-indigo-950' : 'text-slate-800'
+                              isMe ? 'text-brand-950' : 'text-slate-800'
                             }`}
                           >
                             {emp.id}
                           </span>
                           {isMe && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold shadow-sm">
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-200" />
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-brand-400 text-brand-950 text-[10px] font-bold shadow-sm">
+                              <span className="w-1.5 h-1.5 rounded-full bg-brand-950" />
                               คุณ
                             </span>
                           )}
@@ -284,7 +284,7 @@ export function AnnualSummaryView({
                       </td>
                       <td
                         className={`text-center px-2.5 py-2.5 ${rowBorderY} font-bold border-x border-slate-200 ${
-                          isMe ? 'bg-indigo-100' : 'bg-slate-50/60'
+                          isMe ? 'bg-brand-100' : 'bg-slate-50/60'
                         } ${
                           s.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                         }`}

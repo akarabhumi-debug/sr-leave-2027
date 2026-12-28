@@ -54,7 +54,7 @@ export function KpiStrip({
             วันลารวม ({MONTHS_SHORT_TH[currentMonth]})
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-bold text-indigo-600 tabular-nums">
+            <span className="text-xl sm:text-2xl font-bold text-brand-700 tabular-nums">
               {formatDayCount(kpi.monthLeaves)}
             </span>
             <span className="text-xs text-slate-500 leading-normal">วัน</span>

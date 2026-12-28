@@ -44,7 +44,7 @@ body {
 
 /* Cell hover effect (only for logged-in employee row) */
 .day-cell.editable-cell:hover {
-  background-color: #c7d2fe;
+  background-color: #ffe875;
   cursor: pointer;
 }
 .day-cell.readonly-cell {

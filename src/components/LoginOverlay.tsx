@@ -117,7 +117,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
     >
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-md overflow-hidden animate-pop">
         <div className="px-6 pt-7 pb-4 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md mx-auto mb-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-brand-400 text-brand-950 flex items-center justify-center shadow-md mx-auto mb-3.5">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-6 h-6"
@@ -168,7 +168,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
                   onKeyDown={(e) => handleKeyDown(idx, e)}
                   onPaste={handlePaste}
                   aria-label={`รหัสพนักงาน หลักที่ ${idx + 1}`}
-                  className="emp-digit-box w-full h-11 sm:h-12 text-center text-base sm:text-lg font-bold font-mono tabular-nums text-slate-900 rounded-xl border border-slate-300 bg-slate-50/70 hover:border-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/35 focus:border-indigo-600 transition-all disabled:opacity-60"
+                  className="emp-digit-box w-full h-11 sm:h-12 text-center text-base sm:text-lg font-bold font-mono tabular-nums text-slate-900 rounded-xl border border-slate-300 bg-slate-50/70 hover:border-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-all disabled:opacity-60"
                 />
               ))}
             </div>
@@ -187,7 +187,7 @@ export function LoginOverlay({ isOpen, onLogin }: LoginOverlayProps) {
             id="loginSubmitBtn"
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[46px] py-2.5 rounded-xl text-sm font-semibold leading-normal text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[46px] py-2.5 rounded-xl text-sm font-semibold leading-normal text-brand-950 bg-brand-400 hover:bg-brand-500 active:scale-[0.99] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {submitting ? 'กำลังตรวจสอบรหัสพนักงาน...' : 'เข้าสู่ระบบ'}
           </button>

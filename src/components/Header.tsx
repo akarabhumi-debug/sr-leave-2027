@@ -49,7 +49,7 @@ export function Header({
           {/* Brand / Title */}
           <div className="flex items-center justify-between gap-2 min-w-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-brand-400 text-brand-950 flex items-center justify-center shadow-sm shrink-0">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="w-5 h-5"
@@ -110,11 +110,11 @@ export function Header({
             {currentUser && (
               <div
                 id="userBadgeBox"
-                className="inline-flex items-center justify-between gap-2 pl-3 pr-1.5 py-1 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs leading-normal w-full sm:w-auto"
+                className="inline-flex items-center justify-between gap-2 pl-3 pr-1.5 py-1 rounded-xl bg-brand-50 border border-brand-200 text-xs leading-normal w-full sm:w-auto"
               >
-                <div className="flex items-center gap-1.5 text-indigo-900 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
-                  <span className="text-indigo-600 font-medium">รหัส:</span>
+                <div className="flex items-center gap-1.5 text-brand-950 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-brand-400 shrink-0" />
+                  <span className="text-brand-700 font-medium">รหัส:</span>
                   <span
                     id="currentUserLabel"
                     className="font-bold font-mono tabular-nums truncate"
@@ -127,7 +127,7 @@ export function Header({
                   type="button"
                   onClick={onLogout}
                   title="ออกจากระบบ / เปลี่ยนรหัสพนักงาน"
-                  className="min-h-[40px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-lg bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 border border-indigo-100 font-semibold leading-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 active:scale-[0.98] shrink-0"
+                  className="min-h-[40px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-lg bg-white text-slate-700 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 border border-brand-200 font-semibold leading-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 active:scale-[0.98] shrink-0"
                 >
                   เปลี่ยน
                 </button>
@@ -141,7 +141,7 @@ export function Header({
                 type="button"
                 onClick={onOpenRangeModal}
                 disabled={!currentUser}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal bg-brand-400 text-brand-950 hover:bg-brand-500 active:scale-[0.98] transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -204,9 +204,9 @@ export function Header({
                 aria-selected={isCalendarTab}
                 type="button"
                 onClick={() => onSwitchTab('calendar')}
-                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                   isCalendarTab
-                    ? 'bg-white text-indigo-700 shadow-sm'
+                    ? 'bg-white text-brand-800 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -218,9 +218,9 @@ export function Header({
                 aria-selected={!isCalendarTab}
                 type="button"
                 onClick={() => onSwitchTab('summary')}
-                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                   !isCalendarTab
-                    ? 'bg-white text-indigo-700 shadow-sm'
+                    ? 'bg-white text-brand-800 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -238,7 +238,7 @@ export function Header({
                   id="prevMonthBtn"
                   type="button"
                   onClick={() => onChangeMonth(-1)}
-                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 shrink-0"
                   aria-label="เดือนก่อนหน้า"
                 >
                   <svg
@@ -261,7 +261,7 @@ export function Header({
                   value={currentMonth}
                   onChange={(e) => onSelectMonth(parseInt(e.target.value, 10))}
                   aria-label="เลือกเดือน"
-                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-800 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
                 >
                   {MONTHS_TH.map((m, idx) => (
                     <option key={m} value={idx}>
@@ -273,7 +273,7 @@ export function Header({
                   id="nextMonthBtn"
                   type="button"
                   onClick={() => onChangeMonth(1)}
-                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0"
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-600 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 shrink-0"
                   aria-label="เดือนถัดไป"
                 >
                   <svg
@@ -299,7 +299,7 @@ export function Header({
               id="teamFilterSelect"
               value={teamFilter}
               onChange={(e) => onTeamFilterChange(e.target.value as TeamFilter)}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-semibold leading-normal bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
               aria-label="กรองตามทีม"
             >
               <option value="ALL">ทุกทีม ({employees.length} คน)</option>

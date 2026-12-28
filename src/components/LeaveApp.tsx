@@ -517,7 +517,7 @@ export function LeaveApp() {
       <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4">
         {loadingData && (
           <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 text-xs leading-relaxed text-slate-600 flex items-center gap-2.5 shadow-sm">
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping shrink-0" />
             <span>กำลังซิงค์ข้อมูลวันลาประจำปี 2027...</span>
           </div>
         )}
@@ -551,9 +551,9 @@ export function LeaveApp() {
                       setMobileCalendarMode('grid');
                       setPopoverTarget(null);
                     }}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                       mobileCalendarMode === 'grid'
-                        ? 'bg-white text-indigo-700 shadow-sm'
+                        ? 'bg-white text-brand-800 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -566,9 +566,9 @@ export function LeaveApp() {
                       setMobileCalendarMode('matrix');
                       setPopoverTarget(null);
                     }}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 ${
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                       mobileCalendarMode === 'matrix'
-                        ? 'bg-white text-indigo-700 shadow-sm'
+                        ? 'bg-white text-brand-800 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -579,11 +579,11 @@ export function LeaveApp() {
 
               {/* Desktop Hint (md+) */}
               <div className="hidden md:flex items-center gap-2.5">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-indigo-100 text-indigo-700">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-brand-100 text-brand-800">
                   ตารางวันลารายเดือน 2027
                 </span>
                 <span className="leading-relaxed">
-                  คลิกที่ช่องวันที่ในแถวของตนเอง (ไฮไลต์สีม่วง) เพื่อเพิ่ม/แก้ไขวันลา
+                  คลิกที่ช่องวันที่ในแถวของตนเอง (ไฮไลต์สีเหลือง) เพื่อเพิ่ม/แก้ไขวันลา
                 </span>
               </div>
 

@@ -96,13 +96,13 @@ export function MobilePersonalCalendar({
     <div id="mobileCalendarWrapper" className="md:hidden p-3 space-y-4">
       {/* Logged-in User Quick Status Card */}
       {myEmp && myStats && (
-        <div className="rounded-2xl bg-indigo-50/90 border border-indigo-200 p-3.5 flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-brand-50/90 border border-brand-200 p-3.5 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs text-indigo-700 font-medium leading-normal">
+            <div className="text-xs text-brand-700 font-medium leading-normal">
               แตะที่วันทำงานเพื่อลง/แก้ไขวันลา
             </div>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="text-sm font-bold text-indigo-950 font-mono tabular-nums">
+              <span className="text-sm font-bold text-brand-950 font-mono tabular-nums">
                 รหัส {myEmp.id}
               </span>
               <span
@@ -115,7 +115,7 @@ export function MobilePersonalCalendar({
             </div>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-[11px] text-indigo-600 font-medium leading-normal">
+            <div className="text-[11px] text-brand-700 font-medium leading-normal">
               พักร้อนคงเหลือ
             </div>
             <div
@@ -201,7 +201,7 @@ export function MobilePersonalCalendar({
             const cellBg =
               myEntry && meta
                 ? `${meta.bg} ${meta.border}`
-                : 'bg-white border-slate-200 hover:border-indigo-300 active:bg-indigo-50';
+                : 'bg-white border-slate-200 hover:border-brand-400 active:bg-brand-50';
 
             return (
               <button
@@ -216,7 +216,7 @@ export function MobilePersonalCalendar({
                     e.currentTarget.getBoundingClientRect()
                   );
                 }}
-                className={`day-cell h-16 rounded-xl border ${cellBg} p-1 flex flex-col items-center justify-between transition-all text-center active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40`}
+                className={`day-cell h-16 rounded-xl border ${cellBg} p-1 flex flex-col items-center justify-between transition-all text-center active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50`}
               >
                 <span
                   className={`text-xs font-bold tabular-nums ${
@@ -240,7 +240,7 @@ export function MobilePersonalCalendar({
                 <span
                   className={`text-[10px] leading-snug ${
                     teamOff.length > 0
-                      ? 'text-indigo-600 font-semibold'
+                      ? 'text-brand-700 font-semibold'
                       : 'text-transparent'
                   }`}
                 >
@@ -282,7 +282,7 @@ export function MobilePersonalCalendar({
                       {DAYS_SHORT_TH[dow]} {d} {MONTHS_SHORT_TH[currentMonth]}{' '}
                       {YEAR}
                     </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">
                       {list.length} คน
                     </span>
                   </div>
@@ -299,7 +299,7 @@ export function MobilePersonalCalendar({
                           key={empId}
                           title={entry.remark || undefined}
                           className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] ${meta.bg} ${meta.text} ${meta.border} ${
-                            isMe ? 'ring-2 ring-indigo-500/40 font-bold' : ''
+                            isMe ? 'ring-2 ring-brand-500/50 font-bold' : ''
                           }`}
                         >
                           <span

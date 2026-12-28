@@ -135,7 +135,7 @@ export function QuickRangeModal({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 shrink-0"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 shrink-0"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -189,7 +189,7 @@ export function QuickRangeModal({
                 id="rangeType"
                 value={type}
                 onChange={(e) => setType(e.target.value as LeaveType)}
-                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
               >
                 {LEAVE_TYPE_LIST.map((code) => (
                   <option key={code} value={code}>
@@ -209,7 +209,7 @@ export function QuickRangeModal({
                 id="rangeDuration"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value as LeaveDuration)}
-                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
               >
                 <option value="FULL">เต็มวัน (1.0 วัน)</option>
                 <option value="AM">ครึ่งเช้า (0.5 วัน)</option>
@@ -240,7 +240,7 @@ export function QuickRangeModal({
                     setEndDate(val);
                   }
                 }}
-                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
                 required
               />
             </div>
@@ -258,7 +258,7 @@ export function QuickRangeModal({
                 max={`${YEAR}-12-31`}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+                className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
                 required
               />
             </div>
@@ -279,14 +279,14 @@ export function QuickRangeModal({
               value={remark}
               onChange={(e) => setRemark(e.target.value)}
               placeholder="ระบุเหตุผลเพิ่มเติม (ถ้ามี)"
-              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-colors"
+              className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
             />
           </div>
 
           {/* Live Calculation Preview */}
           <div
             id="rangePreviewBox"
-            className="rounded-xl bg-indigo-50 border border-indigo-100 p-3.5 text-xs leading-relaxed text-indigo-900 space-y-1"
+            className="rounded-xl bg-brand-50 border border-brand-200 p-3.5 text-xs leading-relaxed text-brand-950 space-y-1"
           >
             {workingDates.length === 0 ? (
               <div className="text-rose-600 font-medium">
@@ -326,7 +326,7 @@ export function QuickRangeModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium leading-normal text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-medium leading-normal text-slate-600 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50"
             >
               ยกเลิก
             </button>
@@ -334,7 +334,7 @@ export function QuickRangeModal({
               id="rangeSubmitBtn"
               type="submit"
               disabled={workingDates.length === 0}
-              className="min-h-[44px] sm:min-h-[40px] px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-[44px] sm:min-h-[40px] px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold leading-normal text-brand-950 bg-brand-400 hover:bg-brand-500 active:scale-[0.98] shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               ยืนยันลงวันหยุด
             </button>
