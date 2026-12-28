@@ -62,10 +62,10 @@ export function AnnualSummaryView({
           return (
             <div
               key={emp.id}
-              className={`rounded-2xl border p-3.5 shadow-sm ${
+              className={`rounded-2xl p-3.5 ${
                 isMe
-                  ? 'bg-indigo-50/70 border-indigo-300 ring-1 ring-indigo-200'
-                  : 'bg-white border-slate-200'
+                  ? 'bg-indigo-50 border-2 border-indigo-500 ring-2 ring-indigo-500/20 shadow-md'
+                  : 'bg-white border border-slate-200 shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -230,58 +230,68 @@ export function AnnualSummaryView({
                   const barColor =
                     s.pctH1 >= 50 ? 'bg-emerald-500' : 'bg-amber-400';
 
+                  const rowBorderY = isMe
+                    ? 'border-y-2 border-y-indigo-500'
+                    : 'border-b border-slate-100';
+                  const idBorderY = isMe
+                    ? 'border-y-2 border-y-indigo-500'
+                    : 'border-b border-slate-200';
+
                   return (
                     <tr
                       key={emp.id}
                       className={`${
                         isMe
-                          ? 'bg-indigo-50/70'
+                          ? 'bg-indigo-100/90'
                           : 'bg-white hover:bg-slate-50/60'
                       } transition-colors`}
                     >
                       <td
-                        className={`px-3 py-2.5 border-r border-b border-slate-200 ${
-                          isMe ? 'border-l-4 border-l-indigo-600' : ''
+                        className={`px-3 py-2.5 border-r border-slate-200 ${idBorderY} ${
+                          isMe ? 'border-l-4 border-l-indigo-600 bg-indigo-100' : ''
                         }`}
                       >
                         <div className="flex items-center gap-1.5">
                           <span
                             className={`font-mono font-bold ${
-                              isMe ? 'text-indigo-900' : 'text-slate-800'
+                              isMe ? 'text-indigo-950' : 'text-slate-800'
                             }`}
                           >
                             {emp.id}
                           </span>
                           {isMe && (
-                            <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold shadow-sm">
+                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-200" />
                               คุณ
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 font-semibold text-slate-700">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} font-semibold text-slate-700`}>
                         {s.eligible}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 font-bold text-emerald-700">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} font-bold text-emerald-700`}>
                         {formatDayCount(s.vTotal)}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-sky-700">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} text-sky-700`}>
                         {s.sTotal > 0 ? formatDayCount(s.sTotal) : '-'}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-orange-700">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} text-orange-700`}>
                         {s.gTotal > 0 ? formatDayCount(s.gTotal) : '-'}
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-purple-700">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} text-purple-700`}>
                         {s.tTotal > 0 ? formatDayCount(s.tTotal) : '-'}
                       </td>
                       <td
-                        className={`text-center px-2.5 py-2.5 border-b border-slate-100 font-bold border-x border-slate-200 bg-slate-50/60 ${
+                        className={`text-center px-2.5 py-2.5 ${rowBorderY} font-bold border-x border-slate-200 ${
+                          isMe ? 'bg-indigo-100' : 'bg-slate-50/60'
+                        } ${
                           s.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                         }`}
                       >
                         {formatDayCount(s.restV)}
                       </td>
-                      <td className="px-3 py-2.5 border-b border-slate-100">
+                      <td className={`px-3 py-2.5 ${rowBorderY}`}>
                         <div className="flex items-center justify-between text-[11px] mb-1">
                           <span className="font-medium text-slate-700">
                             {formatDayCount(s.vH1)} วัน
@@ -303,7 +313,7 @@ export function AnnualSummaryView({
                           />
                         </div>
                       </td>
-                      <td className="text-center px-2.5 py-2.5 border-b border-slate-100 text-slate-600">
+                      <td className={`text-center px-2.5 py-2.5 ${rowBorderY} text-slate-600`}>
                         {s.vH2 > 0 ? formatDayCount(s.vH2) : '-'}
                       </td>
                     </tr>

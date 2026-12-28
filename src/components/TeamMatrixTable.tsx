@@ -139,27 +139,34 @@ export function TeamMatrixTable({
               }
 
               const rowBg = isMe
-                ? 'bg-indigo-50/70'
+                ? 'bg-indigo-100/90'
                 : 'bg-white hover:bg-slate-50/60';
               const stickyBg = isMe
-                ? 'bg-indigo-50 border-l-4 border-l-indigo-600'
+                ? 'bg-indigo-100 border-l-4 border-l-indigo-600'
                 : 'bg-white';
+              const rowBorderY = isMe
+                ? 'border-y-2 border-y-indigo-500'
+                : 'border-b border-slate-100';
+              const idBorderY = isMe
+                ? 'border-y-2 border-y-indigo-500'
+                : 'border-b border-slate-200';
 
               return (
                 <tr key={emp.id} className={`${rowBg} transition-colors`}>
                   <td
-                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-b border-slate-200`}
+                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-slate-200 ${idBorderY}`}
                   >
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`font-mono font-bold text-xs ${
-                          isMe ? 'text-indigo-900' : 'text-slate-800'
+                          isMe ? 'text-indigo-950' : 'text-slate-800'
                         }`}
                       >
                         {emp.id}
                       </span>
                       {isMe && (
-                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold shadow-sm">
+                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-200" />
                           คุณ
                         </span>
                       )}
@@ -167,12 +174,14 @@ export function TeamMatrixTable({
                   </td>
 
                   <td
-                    className={`text-center px-1.5 py-2 border-r border-b border-slate-200 font-semibold ${
+                    className={`text-center px-1.5 py-2 border-r border-slate-200 ${idBorderY} ${
+                      isMe ? 'bg-indigo-100/90 font-bold' : 'font-semibold'
+                    } ${
                       stats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
                     }`}
                   >
                     {formatDayCount(stats.restV)}
-                    <span className="text-[10px] font-normal text-slate-400">
+                    <span className="text-[10px] font-normal text-slate-500">
                       /{stats.eligible}
                     </span>
                   </td>
@@ -182,7 +191,9 @@ export function TeamMatrixTable({
                       return (
                         <td
                           key={d}
-                          className="text-center p-0.5 border-r border-b border-slate-100 bg-rose-50/70 text-rose-400 text-[9px] font-bold"
+                          className={`text-center p-0.5 border-r border-slate-100 ${rowBorderY} ${
+                            isMe ? 'bg-rose-100/80 text-rose-500' : 'bg-rose-50/70 text-rose-400'
+                          } text-[9px] font-bold`}
                           title={holiday}
                         >
                           BOT
@@ -193,7 +204,9 @@ export function TeamMatrixTable({
                       return (
                         <td
                           key={d}
-                          className="border-r border-b border-slate-100 bg-slate-100/70"
+                          className={`border-r border-slate-100 ${rowBorderY} ${
+                            isMe ? 'bg-indigo-200/45' : 'bg-slate-100/70'
+                          }`}
                         />
                       );
                     }
@@ -221,10 +234,10 @@ export function TeamMatrixTable({
                               e.currentTarget.getBoundingClientRect()
                             );
                           }}
-                          className={`day-cell ${editClass} text-center p-0.5 border-r border-b border-slate-100`}
+                          className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100 ${rowBorderY}`}
                         >
                           <div
-                            className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold ${meta.bg} ${meta.text} ${meta.border}`}
+                            className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold shadow-xs ${meta.bg} ${meta.text} ${meta.border}`}
                           >
                             {meta.code}
                             {halfTag}
@@ -245,16 +258,28 @@ export function TeamMatrixTable({
                             e.currentTarget.getBoundingClientRect()
                           );
                         }}
-                        className={`day-cell ${editClass} text-center p-0.5 border-r border-b border-slate-100`}
+                        className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100 ${rowBorderY}`}
                       >
-                        <div className="mx-auto w-7 h-6 rounded-md" />
+                        <div
+                          className={`mx-auto w-7 h-6 rounded-md ${
+                            isMe
+                              ? 'border border-dashed border-indigo-300/90 bg-white/75'
+                              : ''
+                          }`}
+                        />
                       </td>
                     );
                   })}
 
                   <td
-                    className={`text-center px-2 py-2 border-b border-slate-100 font-bold ${
-                      monthSum > 0 ? 'text-indigo-700' : 'text-slate-300'
+                    className={`text-center px-2 py-2 ${rowBorderY} ${
+                      isMe ? 'bg-indigo-100/90' : ''
+                    } font-bold ${
+                      monthSum > 0
+                        ? 'text-indigo-700'
+                        : isMe
+                          ? 'text-indigo-400'
+                          : 'text-slate-300'
                     }`}
                   >
                     {monthSum > 0 ? formatDayCount(monthSum) : '-'}
