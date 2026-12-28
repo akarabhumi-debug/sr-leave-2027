@@ -527,6 +527,11 @@ export function LeaveApp() {
           kpi={kpiStats}
           currentMonth={currentMonth}
           teamFilter={teamFilter}
+          canQuickAdd={Boolean(currentUserId)}
+          onSelectZeroLeaveDate={(dateStr, anchorRect) => {
+            if (!currentUserId) return;
+            handleCellClick(currentUserId, dateStr, anchorRect);
+          }}
         />
 
         {/* CALENDAR VIEW */}

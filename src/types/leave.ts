@@ -44,11 +44,19 @@ export interface EmployeeStats {
   pctH1: number;
 }
 
+export interface ZeroLeaveDay {
+  day: number;
+  dow: number;
+  dateStr: string;
+}
+
 export interface MonthKpiStats {
   memberCount: number;
   monthLeaves: number;
   peakDayCount: number;
   peakDayLabel: string;
+  workingDaysCount: number;
+  zeroLeaveDays: ZeroLeaveDay[];
 }
 
 export interface ToastMessage {

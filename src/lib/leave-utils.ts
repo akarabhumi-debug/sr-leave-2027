@@ -159,12 +159,15 @@ export function computeMonthKpi(
   let monthLeaves = 0;
   let peakDayCount = 0;
   let peakDayLabel = '-';
+  let workingDaysCount = 0;
+  const zeroLeaveDays: MonthKpiStats['zeroLeaveDays'] = [];
 
   for (let d = 1; d <= totalDays; d++) {
     const dStr = toDateStr(YEAR, monthIdx, d);
     if (isWeekend(YEAR, monthIdx, d) || getHolidayName(holidays, dStr)) {
       continue;
     }
+    workingDaysCount++;
     let dayCount = 0;
     for (const emp of empList) {
       const entry = leaveData[emp.id]?.[dStr];
@@ -172,6 +175,10 @@ export function computeMonthKpi(
         dayCount++;
         monthLeaves += durationWeight(entry.duration);
       }
+    }
+    if (dayCount === 0) {
+      const dow = new Date(YEAR, monthIdx, d).getDay();
+      zeroLeaveDays.push({ day: d, dow, dateStr: dStr });
     }
     if (dayCount > peakDayCount) {
       peakDayCount = dayCount;
@@ -184,5 +191,7 @@ export function computeMonthKpi(
     monthLeaves,
     peakDayCount,
     peakDayLabel,
+    workingDaysCount,
+    zeroLeaveDays,
   };
 }
