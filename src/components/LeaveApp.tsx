@@ -49,10 +49,9 @@ export function LeaveApp() {
   const [leaveData, setLeaveData] = useState<LeaveDataMap>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [loadingData, setLoadingData] = useState(isFirebaseConfigured);
-  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>(
-    isFirebaseConfigured ? 'connecting' : 'unconfigured'
-  );
+  const [loadingData, setLoadingData] = useState(true);
+  const [realtimeStatus, setRealtimeStatus] =
+    useState<RealtimeStatus>('connecting');
 
   // Navigation & Filters
   const [currentMonth, setCurrentMonth] = useState<number>(0); // 0 = Jan 2027
@@ -93,8 +92,6 @@ export function LeaveApp() {
 
   // Track browser online/offline transitions
   useEffect(() => {
-    if (!isFirebaseConfigured) return;
-
     const handleOffline = () => {
       setRealtimeStatus('offline');
       showToast('ขาดการเชื่อมต่ออินเทอร์เน็ต กำลังทำงานในโหมดออฟไลน์', 'error');
@@ -112,39 +109,101 @@ export function LeaveApp() {
     };
   }, [showToast]);
 
-  // Subscribe once to Firestore `leave_entries_2027` collection using onSnapshot()
+  // Real-time subscription gated on valid 8-digit Employee ID login:
+  // 1) Client Firebase Firestore Web SDK when NEXT_PUBLIC_FIREBASE_* is configured (Vercel)
+  // 2) Server-side Cloud Firestore SSE stream (/api/leaves/stream) on Cloud Run
   useEffect(() => {
-    const db = getFirebaseDb();
-    if (!db) {
+    if (!currentUserId) {
+      setLeaveData({});
       setLoadingData(false);
       setRealtimeStatus('unconfigured');
       return;
     }
 
+    const db = getFirebaseDb();
+    if (db) {
+      setLoadingData(true);
+      setRealtimeStatus('connecting');
+      const unsubscribe = subscribeLeaveEntries2027(
+        db,
+        (nextMap, meta) => {
+          setLeaveData(nextMap);
+          setLoadingData(false);
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            setRealtimeStatus('offline');
+          } else {
+            setRealtimeStatus(meta.fromCache ? 'connecting' : 'live');
+          }
+        },
+        (err) => {
+          setLoadingData(false);
+          setRealtimeStatus('offline');
+          showToast(`ไม่สามารถซิงค์ข้อมูลได้: ${err.message}`, 'error');
+        }
+      );
+      return () => {
+        unsubscribe();
+      };
+    }
+
+    // Cloud Run server-backed Firestore realtime stream (SSE)
+    let closed = false;
+    setLoadingData(true);
     setRealtimeStatus('connecting');
 
-    const unsubscribe = subscribeLeaveEntries2027(
-      db,
-      (nextMap, meta) => {
-        setLeaveData(nextMap);
-        setLoadingData(false);
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-          setRealtimeStatus('offline');
-        } else {
-          setRealtimeStatus(meta.fromCache ? 'connecting' : 'live');
-        }
-      },
-      (err) => {
-        setLoadingData(false);
-        setRealtimeStatus('offline');
-        showToast(`ไม่สามารถซิงค์ข้อมูลได้: ${err.message}`, 'error');
-      }
+    const eventSource = new EventSource(
+      `/api/leaves/stream?emp_id=${encodeURIComponent(currentUserId)}`
     );
 
+    eventSource.addEventListener('sync', (evt: MessageEvent) => {
+      if (closed) return;
+      try {
+        const parsed = JSON.parse(String(evt.data)) as {
+          leaveData?: LeaveDataMap;
+        };
+        if (parsed.leaveData) {
+          setLeaveData(parsed.leaveData);
+        }
+        setLoadingData(false);
+        setRealtimeStatus('live');
+      } catch {
+        // Ignore malformed SSE payload
+      }
+    });
+
+    eventSource.addEventListener('error', () => {
+      if (closed) return;
+      setLoadingData(false);
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setRealtimeStatus('offline');
+      } else {
+        setRealtimeStatus('connecting');
+      }
+    });
+
+    // Fallback initial GET in case SSE takes a moment to flush
+    fetch('/api/leaves', {
+      cache: 'no-store',
+      headers: {
+        'x-employee-id': currentUserId,
+      },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { leaveData?: LeaveDataMap } | null) => {
+        if (!closed && data?.leaveData) {
+          setLeaveData(data.leaveData);
+          setLoadingData(false);
+        }
+      })
+      .catch(() => {
+        if (!closed) setLoadingData(false);
+      });
+
     return () => {
-      unsubscribe();
+      closed = true;
+      eventSource.close();
     };
-  }, [showToast]);
+  }, [currentUserId, showToast]);
 
   const currentUser = useMemo(
     () => EMPLOYEES.find((e) => e.id === currentUserId) ?? null,
@@ -258,7 +317,7 @@ export function LeaveApp() {
       duration: LeaveDuration,
       remark: string
     ) => {
-      // Strict permission guard before every setDoc
+      // Strict permission guard before every write
       if (!currentUserId || targetEmpId !== currentUserId) {
         showToast(
           'คุณสามารถแก้ไขวันลาได้เฉพาะบรรทัดรหัสพนักงานของตนเองเท่านั้น',
@@ -287,25 +346,40 @@ export function LeaveApp() {
       }));
       setPopoverTarget(null);
 
-      const db = getFirebaseDb();
-      if (!db) {
-        showToast(
-          'ยังไม่ได้ตั้งค่าฐานข้อมูลกลาง (กรุณาใส่ Environment Variables ใน .env.local / Vercel)',
-          'info'
-        );
-        return;
-      }
-
       try {
-        await saveSingleLeaveEntry(
-          db,
-          currentUserId,
-          targetEmpId,
-          dateStr,
-          type,
-          duration,
-          cleanRemark
-        );
+        const db = isFirebaseConfigured ? getFirebaseDb() : null;
+        if (db) {
+          await saveSingleLeaveEntry(
+            db,
+            currentUserId,
+            targetEmpId,
+            dateStr,
+            type,
+            duration,
+            cleanRemark
+          );
+        } else {
+          const res = await fetch('/api/leaves', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-employee-id': currentUserId,
+            },
+            body: JSON.stringify({
+              emp_id: targetEmpId,
+              leave_date: dateStr,
+              leave_type: type,
+              duration,
+              remark: cleanRemark,
+            }),
+          });
+          if (!res.ok) {
+            const errBody = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            throw new Error(errBody.error || `HTTP ${res.status}`);
+          }
+        }
         showToast(
           `บันทึกวันลา ${type}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
           'success'
@@ -331,7 +405,7 @@ export function LeaveApp() {
 
   const handleDeleteEntry = useCallback(
     async (targetEmpId: string, dateStr: string) => {
-      // Strict permission guard before every deleteDoc
+      // Strict permission guard before every delete
       if (!currentUserId || targetEmpId !== currentUserId) {
         showToast(
           'คุณสามารถลบวันลาได้เฉพาะบรรทัดรหัสพนักงานของตนเองเท่านั้น',
@@ -355,14 +429,29 @@ export function LeaveApp() {
       });
       setPopoverTarget(null);
 
-      const db = getFirebaseDb();
-      if (!db) {
-        showToast('ลบรายการในหน้าจอเรียบร้อยแล้ว (ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง)', 'info');
-        return;
-      }
-
       try {
-        await deleteSingleLeaveEntry(db, currentUserId, targetEmpId, dateStr);
+        const db = isFirebaseConfigured ? getFirebaseDb() : null;
+        if (db) {
+          await deleteSingleLeaveEntry(db, currentUserId, targetEmpId, dateStr);
+        } else {
+          const res = await fetch('/api/leaves', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-employee-id': currentUserId,
+            },
+            body: JSON.stringify({
+              emp_id: targetEmpId,
+              leave_date: dateStr,
+            }),
+          });
+          if (!res.ok) {
+            const errBody = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            throw new Error(errBody.error || `HTTP ${res.status}`);
+          }
+        }
         showToast('ลบรายการวันลาเรียบร้อยแล้ว', 'info');
       } catch (err) {
         // Roll back optimistic delete
@@ -380,7 +469,7 @@ export function LeaveApp() {
     [currentUserId, leaveData, showToast]
   );
 
-  // ---------- QUICK RANGE HANDLER (ATOMIC writeBatch) ----------
+  // ---------- QUICK RANGE HANDLER (ATOMIC BATCH) ----------
   const handleSubmitRange = useCallback(
     async (
       dates: string[],
@@ -388,7 +477,7 @@ export function LeaveApp() {
       duration: LeaveDuration,
       remark: string
     ) => {
-      // Strict permission guard before writeBatch
+      // Strict permission guard before batch write
       if (!currentUserId || dates.length === 0) return;
 
       const targetEmpId = currentUserId;
@@ -429,25 +518,40 @@ export function LeaveApp() {
       });
       setRangeModalOpen(false);
 
-      const db = getFirebaseDb();
-      if (!db) {
-        showToast(
-          `อัปเดต ${validDates.length} วันทำงานบนหน้าจอแล้ว (ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง)`,
-          'info'
-        );
-        return;
-      }
-
       try {
-        await saveBatchLeaveEntries(
-          db,
-          currentUserId,
-          targetEmpId,
-          validDates,
-          type,
-          duration,
-          cleanRemark
-        );
+        const db = isFirebaseConfigured ? getFirebaseDb() : null;
+        if (db) {
+          await saveBatchLeaveEntries(
+            db,
+            currentUserId,
+            targetEmpId,
+            validDates,
+            type,
+            duration,
+            cleanRemark
+          );
+        } else {
+          const res = await fetch('/api/leaves/batch', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-employee-id': currentUserId,
+            },
+            body: JSON.stringify({
+              emp_id: targetEmpId,
+              leave_dates: validDates,
+              leave_type: type,
+              duration,
+              remark: cleanRemark,
+            }),
+          });
+          if (!res.ok) {
+            const errBody = (await res.json().catch(() => ({}))) as {
+              error?: string;
+            };
+            throw new Error(errBody.error || `HTTP ${res.status}`);
+          }
+        }
         showToast(
           `ลงวันหยุด ${validDates.length} วันทำงาน เรียบร้อยแล้ว`,
           'success'

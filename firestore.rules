@@ -1,75 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isValidEmployeeId(id) {
-      return id is string
-        && id.matches('^[0-9]{8}$')
-        && id in [
-          '11148780',
-          '11210754', '11284338', '11314408', '30002582', '11451796',
-          '30001015', '11329034', '11337557', '11449774', '11389723',
-          '30003468', '11272085', '30001207', '11272804',
-          '11121464', '11359775'
-        ];
-    }
-
-    function isValid2027WorkingDate(dateStr) {
-      return dateStr is string
-        && dateStr.matches('^2027-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
-        && !(dateStr in [
-          '2027-01-01',
-          '2027-02-22',
-          '2027-04-06',
-          '2027-04-13',
-          '2027-04-14',
-          '2027-04-15',
-          '2027-05-03',
-          '2027-05-04',
-          '2027-05-20',
-          '2027-06-03',
-          '2027-07-19',
-          '2027-07-28',
-          '2027-08-12',
-          '2027-10-13',
-          '2027-10-25',
-          '2027-12-06',
-          '2027-12-10',
-          '2027-12-31'
-        ]);
-    }
-
+    // All reads and writes to leave_entries_2027 are executed exclusively by the
+    // trusted Next.js backend on Cloud Run using IAM credentials (@google-cloud/firestore).
+    // Direct unauthenticated browser access to Firestore is denied across all collections.
     match /leave_entries_2027/{docId} {
-      allow read: if true;
-
-      allow create, update: if request.resource.data.keys().hasOnly([
-          'emp_id',
-          'leave_date',
-          'leave_type',
-          'duration',
-          'remark',
-          'updated_at'
-        ])
-        && request.resource.data.keys().hasAll([
-          'emp_id',
-          'leave_date',
-          'leave_type',
-          'duration',
-          'remark',
-          'updated_at'
-        ])
-        && isValidEmployeeId(request.resource.data.emp_id)
-        && isValid2027WorkingDate(request.resource.data.leave_date)
-        && docId == request.resource.data.emp_id + '_' + request.resource.data.leave_date
-        && request.resource.data.leave_type in ['V', 'S', 'G', 'T', 'P']
-        && request.resource.data.duration in ['FULL', 'AM', 'PM']
-        && request.resource.data.remark is string
-        && request.resource.data.remark.size() <= 200
-        && request.resource.data.updated_at is timestamp;
-
-      allow delete: if docId.matches('^[0-9]{8}_2027-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+      allow read, write: if false;
     }
 
-    // Deny access to any other collections by default
     match /{document=**} {
       allow read, write: if false;
     }

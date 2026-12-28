@@ -5,13 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-8080}",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/inter": "^6.0.1",
     "@fontsource/noto-sans-thai": "^6.0.0",
+    "@google-cloud/firestore": "^9.4.1",
     "firebase": "^13.5.1",
     "next": "15.2.4",
     "react": "^19.0.0",
