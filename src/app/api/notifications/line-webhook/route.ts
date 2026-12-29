@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   getLineChannelAccessToken,
   getLineChannelSecret,
+  isLineNotificationsPaused,
   sendLineReplyText,
   verifyLineSignature,
 } from '@/lib/leave-notifications';
@@ -51,6 +52,10 @@ export async function POST(request: NextRequest) {
       { error: 'Invalid X-Line-Signature' },
       { status: 401 }
     );
+  }
+
+  if (isLineNotificationsPaused()) {
+    return NextResponse.json({ ok: true, paused: true });
   }
 
   let payload: LineWebhookPayload;

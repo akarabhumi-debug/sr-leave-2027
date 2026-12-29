@@ -16,6 +16,7 @@ import {
   getLineTargetForTeam,
   getNextWorkingDay2027,
   groupConsecutiveLeaves,
+  isLineNotificationsPaused,
   isNotifiableTeam,
   isWorkingDay,
   sendLinePushMessage,
@@ -57,6 +58,15 @@ async function handleDailyReminder(request: NextRequest) {
   if (!auth.ok) {
     const status = auth.reason?.includes('not configured') ? 503 : 401;
     return NextResponse.json({ error: auth.reason }, { status });
+  }
+
+  if (isLineNotificationsPaused()) {
+    return NextResponse.json({
+      ok: true,
+      paused: true,
+      skipped: true,
+      reason: 'LINE notifications are paused',
+    });
   }
 
   const params = request.nextUrl.searchParams;

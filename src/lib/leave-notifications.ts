@@ -77,6 +77,11 @@ export function getLineChannelSecret(): string | null {
   return secret || null;
 }
 
+export function isLineNotificationsPaused(): boolean {
+  const flag = process.env.LINE_NOTIFICATIONS_PAUSED?.trim().toLowerCase() ?? '';
+  return flag === 'true' || flag === '1';
+}
+
 /**
  * Valid LINE push target IDs:
  * - U... (1-on-1 userId)

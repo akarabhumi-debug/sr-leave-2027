@@ -12,6 +12,7 @@ import {
   getLineChannelAccessToken,
   getLineTargetForTeam,
   groupConsecutiveLeaves,
+  isLineNotificationsPaused,
   sendLinePushMessage,
   type ConsecutiveLeaveSpan,
   type NotificationLeaveEntry,
@@ -36,6 +37,13 @@ interface InstantRequestBody {
 }
 
 export async function POST(request: NextRequest) {
+  if (isLineNotificationsPaused()) {
+    return NextResponse.json({
+      sent: false,
+      paused: true,
+      reason: 'LINE notifications are paused',
+    });
+  }
   let body: InstantRequestBody;
   try {
     body = (await request.json()) as InstantRequestBody;

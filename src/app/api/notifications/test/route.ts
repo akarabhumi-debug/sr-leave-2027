@@ -10,6 +10,7 @@ import {
   getLineChannelAccessToken,
   getLineTargetEnvKey,
   getLineTargetForTeam,
+  isLineNotificationsPaused,
   isNotifiableTeam,
   sendLinePushMessage,
 } from '@/lib/leave-notifications';
@@ -44,6 +45,14 @@ export async function POST(request: NextRequest) {
   if (!auth.ok) {
     const status = auth.reason?.includes('not configured') ? 503 : 401;
     return NextResponse.json({ error: auth.reason }, { status });
+  }
+
+  if (isLineNotificationsPaused()) {
+    return NextResponse.json({
+      ok: true,
+      paused: true,
+      reason: 'LINE notifications are paused',
+    });
   }
 
   const teamParam = request.nextUrl.searchParams.get('team')?.trim() ?? 'ALL';
