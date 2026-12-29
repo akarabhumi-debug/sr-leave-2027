@@ -182,6 +182,41 @@ export const EMPLOYEES: Employee[] = [
 
 export const EMPLOYEE_ID_SET = new Set<string>(EMPLOYEES.map((e) => e.id));
 
+export type NotifiableTeamName = 'Team 1' | 'Team 2' | 'Team 3' | 'Team 4';
+
+export const NOTIFIABLE_TEAMS: NotifiableTeamName[] = [
+  'Team 1',
+  'Team 2',
+  'Team 3',
+  'Team 4',
+];
+
+/**
+ * Top person (lowest sort_order) in each team is that team's Team Lead.
+ * Overall Lead (11148780) is intentionally excluded from team notifications.
+ */
+export const TEAM_LEAD_BY_TEAM: Record<NotifiableTeamName, string> = {
+  'Team 1': '11210754',
+  'Team 2': '30003468',
+  'Team 3': '30001015',
+  'Team 4': '11121464',
+};
+
+/**
+ * Returns the Team Lead who should be notified when `empId` takes leave.
+ * Returns `null` for overall Lead (11148780) and for the 4 Team Leads themselves.
+ */
+export function getTeamLeadForMember(
+  empId: string
+): { team: NotifiableTeamName; leadId: string } | null {
+  const emp = EMPLOYEES.find((e) => e.id === empId);
+  if (!emp || emp.team === 'Lead') return null;
+  const team = emp.team as NotifiableTeamName;
+  const leadId = TEAM_LEAD_BY_TEAM[team];
+  if (!leadId || leadId === empId) return null;
+  return { team, leadId };
+}
+
 // วันหยุดประจำปีของสถาบันการเงิน (BOT) ปี 2027 (พ.ศ. 2570) — 18 วัน
 export const BOT_HOLIDAYS_2027: BotHolidayMap = {
   '2027-01-01': 'วันขึ้นปีใหม่',

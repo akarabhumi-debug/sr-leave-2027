@@ -1,0 +1,92 @@
+name: Daily Team Leave Reminder (MS Teams)
+
+on:
+  schedule:
+    # 01:30 UTC = 08:30 Asia/Bangkok (UTC+7), Monday–Friday
+    - cron: '30 1 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (daily_reminder or test_webhook)'
+        required: true
+        default: 'daily_reminder'
+        type: choice
+        options:
+          - daily_reminder
+          - test_webhook
+      team:
+        description: 'Target team filter (ALL, Team 1, Team 2, Team 3, Team 4)'
+        required: false
+        default: 'ALL'
+        type: choice
+        options:
+          - ALL
+          - Team 1
+          - Team 2
+          - Team 3
+          - Team 4
+      dry_run:
+        description: 'Dry run only (preview without sending to MS Teams)'
+        required: false
+        default: false
+        type: boolean
+      target_date:
+        description: 'Optional simulated today date (YYYY-MM-DD, e.g. 2027-01-04)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  notify-teams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel MS Teams Notification Endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: https://sr-leave-2027.vercel.app
+          RUN_MODE: ${{ inputs.mode || 'daily_reminder' }}
+          TARGET_TEAM: ${{ inputs.team || 'ALL' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          TARGET_DATE: ${{ inputs.target_date || '' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "ERROR: Repository secret CRON_SECRET is not set."
+            exit 1
+          fi
+
+          if [ "$RUN_MODE" = "test_webhook" ]; then
+            URL="${APP_URL}/api/notifications/test"
+            if [ -n "$TARGET_TEAM" ]; then
+              ENCODED_TEAM=$(python3 -c 'import urllib.parse, os; print(urllib.parse.quote(os.environ["TARGET_TEAM"]))')
+              URL="${URL}?team=${ENCODED_TEAM}"
+            fi
+          else
+            URL="${APP_URL}/api/notifications/daily-reminder"
+            SEP="?"
+            if [ "$DRY_RUN" = "true" ]; then
+              URL="${URL}${SEP}dryRun=1"
+              SEP="&"
+            fi
+            if [ -n "$TARGET_DATE" ]; then
+              URL="${URL}${SEP}date=${TARGET_DATE}"
+              SEP="&"
+            fi
+            if [ -n "$TARGET_TEAM" ] && [ "$TARGET_TEAM" != "ALL" ]; then
+              ENCODED_TEAM=$(python3 -c 'import urllib.parse, os; print(urllib.parse.quote(os.environ["TARGET_TEAM"]))')
+              URL="${URL}${SEP}team=${ENCODED_TEAM}"
+            fi
+          fi
+
+          echo "Calling: ${URL}"
+          HTTP_CODE=$(curl -sS -w "%{http_code}" -o response.json \
+            -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${URL}")
+
+          echo "HTTP Status: ${HTTP_CODE}"
+          cat response.json
+          echo ""
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            exit 1
+          fi

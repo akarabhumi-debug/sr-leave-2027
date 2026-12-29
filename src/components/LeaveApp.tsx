@@ -16,6 +16,7 @@ import {
   AUTH_STORAGE_KEY,
   BOT_HOLIDAYS_2027,
   EMPLOYEES,
+  getTeamLeadForMember,
   MAX_REMARK_LENGTH,
   YEAR,
 } from '@/constants/leaveConfig';
@@ -313,6 +314,17 @@ export function LeaveApp() {
           `บันทึกวันลา ${type}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
           'success'
         );
+        if (getTeamLeadForMember(targetEmpId)) {
+          void fetch('/api/notifications/instant', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              empId: targetEmpId,
+              action: 'upsert',
+              affectedDates: [dateStr],
+            }),
+          }).catch(() => {});
+        }
       } catch (err) {
         // Roll back optimistic state on write failure
         setLeaveData((prev) => {
@@ -370,6 +382,25 @@ export function LeaveApp() {
       try {
         await deleteSingleLeaveEntry(db, currentUserId, targetEmpId, dateStr);
         showToast('ลบรายการวันลาเรียบร้อยแล้ว', 'info');
+        if (getTeamLeadForMember(targetEmpId)) {
+          void fetch('/api/notifications/instant', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              empId: targetEmpId,
+              action: 'delete',
+              affectedDates: [dateStr],
+              deletedEntries: [
+                {
+                  leaveDate: dateStr,
+                  type: previousEntry.type,
+                  duration: previousEntry.duration,
+                  remark: previousEntry.remark,
+                },
+              ],
+            }),
+          }).catch(() => {});
+        }
       } catch (err) {
         // Roll back optimistic delete
         setLeaveData((prev) => ({
@@ -458,6 +489,17 @@ export function LeaveApp() {
           `ลงวันหยุด ${validDates.length} วันทำงาน เรียบร้อยแล้ว`,
           'success'
         );
+        if (getTeamLeadForMember(targetEmpId)) {
+          void fetch('/api/notifications/instant', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              empId: targetEmpId,
+              action: 'upsert',
+              affectedDates: validDates,
+            }),
+          }).catch(() => {});
+        }
       } catch (err) {
         // Roll back all dates in this batch on failure
         setLeaveData((prev) => {
