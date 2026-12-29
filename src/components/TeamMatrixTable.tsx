@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { BotHolidayMap, Employee, LeaveDataMap } from '@/types/leave';
-import { DAYS_SHORT_TH, LEAVE_TYPES, YEAR } from '@/constants/leaveConfig';
+import { DAYS_SHORT_TH, YEAR } from '@/constants/leaveConfig';
 import {
   daysInMonth,
   durationWeight,
@@ -10,6 +10,7 @@ import {
   getEmpStats,
   getGroupedEmployees,
   getHolidayName,
+  getLeaveDisplayStyle,
   toDateStr,
 } from '@/lib/leave-utils';
 
@@ -222,9 +223,12 @@ export function TeamMatrixTable({
                     const editClass = isMe ? 'editable-cell' : 'readonly-cell';
 
                     if (entry) {
-                      const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
+                      const display = getLeaveDisplayStyle(
+                        entry.type,
+                        entry.remark
+                      );
                       const halfTag = entry.duration === 'FULL' ? '' : '.5';
-                      const tip = `${meta.label}${
+                      const tip = `${display.label}${
                         entry.duration !== 'FULL' ? ` (${entry.duration})` : ''
                       }${entry.remark ? ` — ${entry.remark}` : ''}`;
 
@@ -244,9 +248,9 @@ export function TeamMatrixTable({
                           className={`day-cell ${editClass} text-center p-0.5 border-r border-slate-100 ${rowBorderY}`}
                         >
                           <div
-                            className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold shadow-xs ${meta.bg} ${meta.text} ${meta.border}`}
+                            className={`mx-auto w-7 h-6 rounded-md border flex items-center justify-center text-[10px] font-bold shadow-xs ${display.bg} ${display.text} ${display.border}`}
                           >
-                            {meta.code}
+                            {display.code}
                             {halfTag}
                           </div>
                         </td>

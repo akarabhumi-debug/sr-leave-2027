@@ -353,6 +353,9 @@ export function Header({
             <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="font-bold">V</span> พักร้อน
             </span>
+            <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-200/80 text-emerald-900 border border-emerald-400">
+              <span className="font-bold">VB</span> Block Leave
+            </span>
             <span className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
               <span className="font-bold">S</span> ลาป่วย
             </span>

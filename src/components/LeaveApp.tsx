@@ -24,6 +24,7 @@ import {
   computeMonthKpi,
   getFilteredEmployees,
   getHolidayName,
+  isBlockLeaveRemark,
   isWeekend,
 } from '@/lib/leave-utils';
 import {
@@ -275,11 +276,15 @@ export function LeaveApp() {
       }
 
       const cleanRemark = remark.trim().slice(0, MAX_REMARK_LENGTH);
+      const effectiveType: LeaveType = isBlockLeaveRemark(cleanRemark)
+        ? 'V'
+        : type;
+      const displayCode = isBlockLeaveRemark(cleanRemark) ? 'VB' : effectiveType;
       const previousEntry: LeaveRecord | undefined =
         leaveData[targetEmpId]?.[dateStr];
       const optimisticRecord: LeaveRecord = {
         id: buildLeaveDocId(targetEmpId, dateStr),
-        type,
+        type: effectiveType,
         duration,
         remark: cleanRemark,
       };
@@ -309,12 +314,12 @@ export function LeaveApp() {
           currentUserId,
           targetEmpId,
           dateStr,
-          type,
+          effectiveType,
           duration,
           cleanRemark
         );
         showToast(
-          `บันทึกวันลา ${type}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
+          `บันทึกวันลา ${displayCode}${duration !== 'FULL' ? ' (0.5)' : ''} เรียบร้อยแล้ว`,
           'success'
         );
         if (getTeamLeadForMember(targetEmpId)) {
@@ -433,6 +438,9 @@ export function LeaveApp() {
 
       const targetEmpId = currentUserId;
       const cleanRemark = remark.trim().slice(0, MAX_REMARK_LENGTH);
+      const effectiveType: LeaveType = isBlockLeaveRemark(cleanRemark)
+        ? 'V'
+        : type;
       const validDates = dates.filter((dStr) => {
         if (!dStr.startsWith(`${YEAR}-`)) return false;
         const [, mStr, dayStr] = dStr.split('-');
@@ -460,7 +468,7 @@ export function LeaveApp() {
         for (const dStr of validDates) {
           empMap[dStr] = {
             id: buildLeaveDocId(targetEmpId, dStr),
-            type,
+            type: effectiveType,
             duration,
             remark: cleanRemark,
           };
@@ -484,12 +492,12 @@ export function LeaveApp() {
           currentUserId,
           targetEmpId,
           validDates,
-          type,
+          effectiveType,
           duration,
           cleanRemark
         );
         showToast(
-          `ลงวันหยุด ${validDates.length} วันทำงาน เรียบร้อยแล้ว`,
+          `ลงวันหยุด${isBlockLeaveRemark(cleanRemark) ? ' (VB)' : ''} ${validDates.length} วันทำงาน เรียบร้อยแล้ว`,
           'success'
         );
         if (getTeamLeadForMember(targetEmpId)) {

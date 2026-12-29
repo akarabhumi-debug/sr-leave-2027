@@ -10,7 +10,12 @@ import {
   YEAR,
   type NotifiableTeamName,
 } from '@/constants/leaveConfig';
-import { durationWeight, formatDayCount } from '@/lib/leave-utils';
+import {
+  durationWeight,
+  formatDayCount,
+  getLeaveDisplayCode,
+  isBlockLeaveRemark,
+} from '@/lib/leave-utils';
 import type { LeaveDuration, LeaveType } from '@/types/leave';
 
 export interface NotificationLeaveEntry {
@@ -253,10 +258,16 @@ export function formatSpanSummary(span: ConsecutiveLeaveSpan): {
   detailLine: string | null;
   remarkLine: string | null;
 } {
-  const uniqueTypes = Array.from(new Set(span.entries.map((e) => e.type)));
-  const typeBadge = uniqueTypes
-    .map((code) => `[${code} ${LEAVE_TITLE_TH[code]}]`)
-    .join(' / ');
+  const uniqueDisplayBadges = Array.from(
+    new Set(
+      span.entries.map((e) =>
+        isBlockLeaveRemark(e.remark)
+          ? '[VB Block Leave]'
+          : `[${e.type} ${LEAVE_TITLE_TH[e.type]}]`
+      )
+    )
+  );
+  const typeBadge = uniqueDisplayBadges.join(' / ');
 
   const allFull = span.entries.every((e) => e.duration === 'FULL');
   const isSingle = span.entries.length === 1;
@@ -272,7 +283,7 @@ export function formatSpanSummary(span: ConsecutiveLeaveSpan): {
     const endLabel = formatThaiDateShort(span.endDate, true);
     dateLine = `${startLabel} – ${endLabel} (${span.workingDayCount} วันทำงาน / รวม ${formatDayCount(span.totalLeaveDays)} วันลา)`;
 
-    if (!allFull || uniqueTypes.length > 1) {
+    if (!allFull || uniqueDisplayBadges.length > 1) {
       const breakdown = span.entries
         .map((e) => {
           const [, m, d] = parseDateParts(e.leaveDate);
@@ -282,7 +293,8 @@ export function formatSpanSummary(span: ConsecutiveLeaveSpan): {
               : e.duration === 'AM'
                 ? 'ครึ่งเช้า'
                 : 'ครึ่งบ่าย';
-          return `${d} ${MONTHS_SHORT_TH[m - 1]}: ${e.type} ${dur}`;
+          const code = getLeaveDisplayCode(e.type, e.remark);
+          return `${d} ${MONTHS_SHORT_TH[m - 1]}: ${code} ${dur}`;
         })
         .join(', ');
       detailLine = `รายละเอียด: ${breakdown}`;

@@ -4,11 +4,13 @@ import type {
   EmployeeStats,
   LeaveDataMap,
   LeaveDuration,
+  LeaveType,
   MonthKpiStats,
   TeamFilter,
   TeamName,
 } from '@/types/leave';
 import {
+  LEAVE_TYPES,
   MONTHS_SHORT_TH,
   TEAM_META,
   TEAM_ORDER,
@@ -34,6 +36,55 @@ export const durationWeight = (dur: LeaveDuration): number =>
 
 export const formatDayCount = (n: number): string =>
   n % 1 === 0 ? String(n) : n.toFixed(1);
+
+/**
+ * Matches leave remarks indicating Block Leave (e.g. "block leave",
+ * "Block Leave", "block-leave", "blockleave").
+ */
+export function isBlockLeaveRemark(remark?: string | null): boolean {
+  if (!remark) return false;
+  return /\bblock\s*-?\s*leave\b/i.test(remark) || /blockleave/i.test(remark);
+}
+
+/**
+ * Display code for leave cells, lists, and Excel exports:
+ * returns "VB" when remark indicates Block Leave.
+ */
+export function getLeaveDisplayCode(
+  type: LeaveType,
+  remark?: string | null
+): string {
+  return isBlockLeaveRemark(remark) ? 'VB' : type;
+}
+
+export function getLeaveDisplayStyle(
+  type: LeaveType,
+  remark?: string | null
+): {
+  code: string;
+  label: string;
+  bg: string;
+  text: string;
+  border: string;
+} {
+  if (isBlockLeaveRemark(remark)) {
+    return {
+      code: 'VB',
+      label: 'Block Leave (VB)',
+      bg: 'bg-emerald-200',
+      text: 'text-emerald-900',
+      border: 'border-emerald-400',
+    };
+  }
+  const meta = LEAVE_TYPES[type] ?? LEAVE_TYPES.V;
+  return {
+    code: meta.code,
+    label: meta.label,
+    bg: meta.bg,
+    text: meta.text,
+    border: meta.border,
+  };
+}
 
 export function getHolidayName(
   holidays: BotHolidayMap,
@@ -94,15 +145,18 @@ export function getEmpStats(
     }
 
     const w = durationWeight(entry.duration);
-    if (entry.type === 'V') {
+    const effectiveType: LeaveType = isBlockLeaveRemark(entry.remark)
+      ? 'V'
+      : entry.type;
+    if (effectiveType === 'V') {
       vTotal += w;
       if (mIdx < 6) vH1 += w;
       else vH2 += w;
-    } else if (entry.type === 'S') {
+    } else if (effectiveType === 'S') {
       sTotal += w;
-    } else if (entry.type === 'G') {
+    } else if (effectiveType === 'G') {
       gTotal += w;
-    } else if (entry.type === 'T') {
+    } else if (effectiveType === 'T') {
       tTotal += w;
     }
   }

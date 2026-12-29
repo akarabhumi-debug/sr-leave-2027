@@ -11,6 +11,8 @@ import {
   durationWeight,
   getEmpStats,
   getHolidayName,
+  getLeaveDisplayCode,
+  isBlockLeaveRemark,
   isWeekend,
   toDateStr,
 } from '@/lib/leave-utils';
@@ -79,12 +81,18 @@ export function exportLeaveRecordToExcel(
         } else if (recs[dStr]) {
           const entry = recs[dStr];
           const w = durationWeight(entry.duration);
+          const displayCode = getLeaveDisplayCode(entry.type, entry.remark);
+          const effectiveType = isBlockLeaveRemark(entry.remark)
+            ? 'V'
+            : entry.type;
           dailyCnt[d]++;
-          row.push(entry.duration === 'FULL' ? entry.type : `${entry.type} .5`);
-          if (entry.type === 'V') v += w;
-          else if (entry.type === 'S') s += w;
-          else if (entry.type === 'G') g += w;
-          else if (entry.type === 'T') t += w;
+          row.push(
+            entry.duration === 'FULL' ? displayCode : `${displayCode} .5`
+          );
+          if (effectiveType === 'V') v += w;
+          else if (effectiveType === 'S') s += w;
+          else if (effectiveType === 'G') g += w;
+          else if (effectiveType === 'T') t += w;
           if (entry.remark) {
             remarks.push(`${d}/${m + 1}: ${entry.remark}`);
           }

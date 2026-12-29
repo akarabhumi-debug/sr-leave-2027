@@ -11,7 +11,6 @@ import type {
 } from '@/types/leave';
 import {
   DAYS_SHORT_TH,
-  LEAVE_TYPES,
   MONTHS_SHORT_TH,
   MONTHS_TH,
   TEAM_META,
@@ -22,6 +21,7 @@ import {
   formatDayCount,
   getEmpStats,
   getHolidayName,
+  getLeaveDisplayStyle,
   isWeekend,
   pad2,
   toDateStr,
@@ -198,13 +198,13 @@ export function MobilePersonalCalendar({
               );
             }
 
-            const meta = myEntry
-              ? LEAVE_TYPES[myEntry.type] ?? LEAVE_TYPES.V
+            const display = myEntry
+              ? getLeaveDisplayStyle(myEntry.type, myEntry.remark)
               : null;
             const halfTag = myEntry && myEntry.duration !== 'FULL' ? '.5' : '';
             const cellBg =
-              myEntry && meta
-                ? `${meta.bg} ${meta.border}`
+              myEntry && display
+                ? `${display.bg} ${display.border}`
                 : 'bg-white border-slate-200 hover:border-brand-400 active:bg-brand-50';
 
             return (
@@ -224,16 +224,16 @@ export function MobilePersonalCalendar({
               >
                 <span
                   className={`text-xs font-bold tabular-nums ${
-                    myEntry && meta ? meta.text : 'text-slate-700'
+                    myEntry && display ? display.text : 'text-slate-700'
                   } leading-snug`}
                 >
                   {d}
                 </span>
-                {myEntry && meta ? (
+                {myEntry && display ? (
                   <span
-                    className={`text-[11px] font-extrabold ${meta.text} leading-snug`}
+                    className={`text-[11px] font-extrabold ${display.text} leading-snug`}
                   >
-                    {meta.code}
+                    {display.code}
                     {halfTag}
                   </span>
                 ) : (
@@ -292,7 +292,10 @@ export function MobilePersonalCalendar({
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {list.map(({ empId, name, team, entry }) => {
-                      const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
+                      const itemDisplay = getLeaveDisplayStyle(
+                        entry.type,
+                        entry.remark
+                      );
                       const tMeta = TEAM_META[team];
                       const isMe = empId === currentUserId;
                       const durLabel =
@@ -302,7 +305,7 @@ export function MobilePersonalCalendar({
                         <span
                           key={empId}
                           title={entry.remark || undefined}
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] ${meta.bg} ${meta.text} ${meta.border} ${
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] ${itemDisplay.bg} ${itemDisplay.text} ${itemDisplay.border} ${
                             isMe ? 'ring-2 ring-brand-500/50 font-bold' : ''
                           }`}
                         >
@@ -315,7 +318,7 @@ export function MobilePersonalCalendar({
                             ({tMeta.label})
                           </span>
                           <span className="font-bold">
-                            {meta.code}
+                            {itemDisplay.code}
                             {durLabel}
                           </span>
                         </span>

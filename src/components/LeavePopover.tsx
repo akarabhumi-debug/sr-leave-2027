@@ -11,6 +11,7 @@ import {
   MONTHS_TH,
   YEAR,
 } from '@/constants/leaveConfig';
+import { isBlockLeaveRemark } from '@/lib/leave-utils';
 
 export interface PopoverTarget {
   empId: string;
@@ -244,22 +245,36 @@ export function LeavePopover({
             type="text"
             maxLength={MAX_REMARK_LENGTH}
             value={remark}
-            onChange={(e) => setRemark(e.target.value)}
+            onChange={(e) => {
+              const nextRemark = e.target.value;
+              setRemark(nextRemark);
+              if (isBlockLeaveRemark(nextRemark) && type !== 'V') {
+                setType('V');
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
                 onSave(
                   target.empId,
                   target.dateStr,
-                  type,
+                  isBlockLeaveRemark(remark) ? 'V' : type,
                   duration,
                   remark.trim()
                 );
               }
             }}
-            placeholder="เช่น ธุระส่วนตัว / ลาครึ่งเช้า"
+            placeholder="เช่น Block Leave / ธุระส่วนตัว / ลาครึ่งเช้า"
             className="w-full min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs leading-normal rounded-xl sm:rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
           />
+          {isBlockLeaveRemark(remark) && (
+            <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-semibold leading-normal">
+              <span>VB</span>
+              <span className="font-medium">
+                ตรวจพบ Block Leave — แสดงเป็น VB อัตโนมัติ
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Actions */}
@@ -289,7 +304,7 @@ export function LeavePopover({
                 onSave(
                   target.empId,
                   target.dateStr,
-                  type,
+                  isBlockLeaveRemark(remark) ? 'V' : type,
                   duration,
                   remark.trim()
                 )

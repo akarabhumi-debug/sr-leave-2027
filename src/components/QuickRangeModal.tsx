@@ -19,6 +19,7 @@ import {
   formatDayCount,
   getEmpStats,
   getWorkingDatesInRange,
+  isBlockLeaveRemark,
   toDateStr,
 } from '@/lib/leave-utils';
 
@@ -277,10 +278,24 @@ export function QuickRangeModal({
               type="text"
               maxLength={MAX_REMARK_LENGTH}
               value={remark}
-              onChange={(e) => setRemark(e.target.value)}
-              placeholder="ระบุเหตุผลเพิ่มเติม (ถ้ามี)"
+              onChange={(e) => {
+                const nextRemark = e.target.value;
+                setRemark(nextRemark);
+                if (isBlockLeaveRemark(nextRemark) && type !== 'V') {
+                  setType('V');
+                }
+              }}
+              placeholder="เช่น Block Leave หรือระบุเหตุผลเพิ่มเติม (ถ้ามี)"
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
             />
+            {isBlockLeaveRemark(remark) && (
+              <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold leading-normal">
+                <span>VB</span>
+                <span className="font-medium">
+                  ตรวจพบ Block Leave — ระบบจะแสดงเป็น VB อัตโนมัติ
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Live Calculation Preview */}

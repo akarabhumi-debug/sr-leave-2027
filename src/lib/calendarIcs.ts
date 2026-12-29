@@ -1,4 +1,5 @@
 import { LEAVE_TYPES, YEAR } from '@/constants/leaveConfig';
+import { isBlockLeaveRemark } from '@/lib/leave-utils';
 import type { LeaveDuration, LeaveRecord, LeaveType } from '@/types/leave';
 
 export interface CalendarLeaveEventInput {
@@ -129,19 +130,23 @@ export function buildPersonalLeaveIcs(
   ];
 
   for (const entry of sorted) {
+    const isBlock = isBlockLeaveRemark(entry.remark);
     const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
-    const titleTh = LEAVE_TITLE_TH[entry.type] ?? meta.shortTh;
+    const code = isBlock ? 'VB' : meta.code;
+    const titleTh = isBlock
+      ? 'Block Leave'
+      : (LEAVE_TITLE_TH[entry.type] ?? meta.shortTh);
     const suffix =
       entry.duration === 'AM'
         ? ' (ครึ่งเช้า)'
         : entry.duration === 'PM'
           ? ' (ครึ่งบ่าย)'
           : '';
-    const summary = `[${meta.code}] ${titleTh}${suffix}`;
+    const summary = `[${code}] ${titleTh}${suffix}`;
 
     const descParts = [
       `รหัสพนักงาน: ${empId}`,
-      `ประเภท: ${meta.label}`,
+      `ประเภท: ${isBlock ? 'Block Leave (VB)' : meta.label}`,
       `ระยะเวลา: ${DURATION_LABEL_TH[entry.duration]}`,
     ];
     const cleanRemark = entry.remark?.trim();
