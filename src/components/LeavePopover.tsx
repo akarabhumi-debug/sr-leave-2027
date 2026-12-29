@@ -11,7 +11,10 @@ import {
   MONTHS_TH,
   YEAR,
 } from '@/constants/leaveConfig';
-import { isBlockLeaveRemark } from '@/lib/leave-utils';
+import {
+  applyBlockLeaveToggleToRemark,
+  isBlockLeaveRemark,
+} from '@/lib/leave-utils';
 
 export interface PopoverTarget {
   empId: string;
@@ -215,7 +218,14 @@ export function LeavePopover({
                 <button
                   key={code}
                   type="button"
-                  onClick={() => setType(code)}
+                  onClick={() => {
+                    setType(code);
+                    if (code !== 'V' && isBlockLeaveRemark(remark)) {
+                      setRemark((prev) =>
+                        applyBlockLeaveToggleToRemark(prev, false)
+                      );
+                    }
+                  }}
                   className={`min-h-[52px] sm:min-h-[44px] py-2 rounded-xl border text-center transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                     active
                       ? `${meta.active} shadow-sm`
@@ -230,6 +240,52 @@ export function LeavePopover({
               );
             })}
           </div>
+        </div>
+
+        {/* Block Leave (VB) Toggle */}
+        <div
+          className={`mb-3.5 sm:mb-3 rounded-xl border px-3 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+            isBlockLeaveRemark(remark)
+              ? 'border-emerald-300 bg-emerald-50/80'
+              : 'border-slate-200 bg-slate-50/70'
+          }`}
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 border border-emerald-400 text-[11px] font-bold leading-none">
+                VB
+              </span>
+              <span className="text-xs font-bold text-slate-800 leading-normal">
+                Block Leave
+              </span>
+            </div>
+            <div className="text-[11px] text-slate-500 leading-normal mt-0.5">
+              เปิดเพื่อแสดงเป็น VB (หักสิทธิ์พักร้อน V)
+            </div>
+          </div>
+          <button
+            id="popVbToggle"
+            type="button"
+            role="switch"
+            aria-checked={isBlockLeaveRemark(remark)}
+            aria-label="เปิดหรือปิดโหมด Block Leave (VB)"
+            onClick={() => {
+              const nextEnable = !isBlockLeaveRemark(remark);
+              if (nextEnable) setType('V');
+              setRemark((prev) =>
+                applyBlockLeaveToggleToRemark(prev, nextEnable)
+              );
+            }}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-1 ${
+              isBlockLeaveRemark(remark) ? 'bg-emerald-600' : 'bg-slate-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${
+                isBlockLeaveRemark(remark) ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
         </div>
 
         {/* Remark */}
@@ -264,17 +320,9 @@ export function LeavePopover({
                 );
               }
             }}
-            placeholder="เช่น Block Leave / ธุระส่วนตัว / ลาครึ่งเช้า"
+            placeholder="เช่น ธุระส่วนตัว (ถ้าเปิด VB ไม่ต้องพิมพ์เอง)"
             className="w-full min-h-[44px] sm:min-h-[36px] px-3 py-2 sm:px-2.5 sm:py-1.5 text-sm sm:text-xs leading-normal rounded-xl sm:rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
           />
-          {isBlockLeaveRemark(remark) && (
-            <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-semibold leading-normal">
-              <span>VB</span>
-              <span className="font-medium">
-                ตรวจพบ Block Leave — แสดงเป็น VB อัตโนมัติ
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Actions */}

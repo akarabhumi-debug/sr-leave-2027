@@ -47,6 +47,29 @@ export function isBlockLeaveRemark(remark?: string | null): boolean {
 }
 
 /**
+ * Syncs the Block Leave (VB) toggle switch with the remark string while
+ * preserving any custom note entered by the employee.
+ */
+export function applyBlockLeaveToggleToRemark(
+  remark: string,
+  enable: boolean
+): string {
+  const trimmed = remark.trim();
+  if (enable) {
+    if (!trimmed) return 'Block Leave';
+    if (isBlockLeaveRemark(trimmed)) return trimmed;
+    return `Block Leave — ${trimmed}`;
+  }
+  return trimmed
+    .replace(/^block\s*-?\s*leave\s*[—–\-:]*\s*/i, '')
+    .replace(/\s*[—–\-:]*\s*block\s*-?\s*leave$/i, '')
+    .replace(/\bblock\s*-?\s*leave\b/gi, '')
+    .replace(/blockleave/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/**
  * Display code for leave cells, lists, and Excel exports:
  * returns "VB" when remark indicates Block Leave.
  */

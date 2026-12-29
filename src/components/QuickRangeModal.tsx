@@ -15,6 +15,7 @@ import {
   YEAR,
 } from '@/constants/leaveConfig';
 import {
+  applyBlockLeaveToggleToRemark,
   durationWeight,
   formatDayCount,
   getEmpStats,
@@ -189,7 +190,15 @@ export function QuickRangeModal({
               <select
                 id="rangeType"
                 value={type}
-                onChange={(e) => setType(e.target.value as LeaveType)}
+                onChange={(e) => {
+                  const nextType = e.target.value as LeaveType;
+                  setType(nextType);
+                  if (nextType !== 'V' && isBlockLeaveRemark(remark)) {
+                    setRemark((prev) =>
+                      applyBlockLeaveToggleToRemark(prev, false)
+                    );
+                  }
+                }}
                 className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
               >
                 {LEAVE_TYPE_LIST.map((code) => (
@@ -217,6 +226,52 @@ export function QuickRangeModal({
                 <option value="PM">ครึ่งบ่าย (0.5 วัน)</option>
               </select>
             </div>
+          </div>
+
+          {/* Block Leave (VB) Toggle */}
+          <div
+            className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+              isBlockLeaveRemark(remark)
+                ? 'border-emerald-300 bg-emerald-50/80'
+                : 'border-slate-200 bg-slate-50/70'
+            }`}
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 border border-emerald-400 text-[11px] font-bold leading-none">
+                  VB
+                </span>
+                <span className="text-xs font-bold text-slate-800 leading-normal">
+                  ตั้งเป็น Block Leave (VB)
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-500 leading-relaxed mt-0.5">
+                เปิดเพื่อแสดงเป็น VB อัตโนมัติ (หักสิทธิ์พักร้อน V) ไม่ต้องพิมพ์คำว่า Block Leave เอง
+              </div>
+            </div>
+            <button
+              id="rangeVbToggle"
+              type="button"
+              role="switch"
+              aria-checked={isBlockLeaveRemark(remark)}
+              aria-label="เปิดหรือปิดโหมด Block Leave (VB)"
+              onClick={() => {
+                const nextEnable = !isBlockLeaveRemark(remark);
+                if (nextEnable) setType('V');
+                setRemark((prev) =>
+                  applyBlockLeaveToggleToRemark(prev, nextEnable)
+                );
+              }}
+              className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-1 ${
+                isBlockLeaveRemark(remark) ? 'bg-emerald-600' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${
+                  isBlockLeaveRemark(remark) ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
 
           {/* Date Range */}
@@ -285,17 +340,9 @@ export function QuickRangeModal({
                   setType('V');
                 }
               }}
-              placeholder="เช่น Block Leave หรือระบุเหตุผลเพิ่มเติม (ถ้ามี)"
+              placeholder="ระบุเหตุผลเพิ่มเติม (ถ้าเปิด VB ไม่ต้องพิมพ์เอง)"
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/40 focus:border-brand-500 transition-colors"
             />
-            {isBlockLeaveRemark(remark) && (
-              <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-semibold leading-normal">
-                <span>VB</span>
-                <span className="font-medium">
-                  ตรวจพบ Block Leave — ระบบจะแสดงเป็น VB อัตโนมัติ
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Live Calculation Preview */}

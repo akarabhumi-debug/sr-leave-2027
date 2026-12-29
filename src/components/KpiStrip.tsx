@@ -8,7 +8,6 @@ import {
   MONTHS_TH,
   YEAR,
 } from '@/constants/leaveConfig';
-import { formatDayCount } from '@/lib/leave-utils';
 
 interface KpiStripProps {
   kpi: MonthKpiStats;
@@ -34,7 +33,7 @@ export function KpiStrip({
 
   return (
     <div id="kpiStrip" className="space-y-2.5">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
         {/* Card 1: Member Count */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm">
           <div className="text-xs font-medium text-slate-500 leading-normal truncate">
@@ -48,20 +47,7 @@ export function KpiStrip({
           </div>
         </div>
 
-        {/* Card 2: Total Leave Days in Selected Month */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm">
-          <div className="text-xs font-medium text-slate-500 leading-normal truncate">
-            วันลารวม ({MONTHS_SHORT_TH[currentMonth]})
-          </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-xl sm:text-2xl font-bold text-brand-700 tabular-nums">
-              {formatDayCount(kpi.monthLeaves)}
-            </span>
-            <span className="text-xs text-slate-500 leading-normal">วัน</span>
-          </div>
-        </div>
-
-        {/* Card 3: Peak Daily Off Count (excludes Training T) */}
+        {/* Card 2: Peak Daily Off Count (excludes Training T) */}
         <div
           title="ไม่นับวันอบรม (T)"
           className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm"
@@ -79,13 +65,13 @@ export function KpiStrip({
           </div>
         </div>
 
-        {/* Card 4: Days with No Leave (Expandable) */}
+        {/* Card 3: Days with No Leave (Expandable; full-width row on mobile) */}
         <button
           id="zeroLeaveKpiCard"
           type="button"
           onClick={() => setShowZeroLeavePanel((prev) => !prev)}
           aria-expanded={showZeroLeavePanel}
-          className={`text-left rounded-2xl border p-3 sm:p-4 shadow-sm transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-1 ${
+          className={`col-span-2 sm:col-span-1 text-left rounded-2xl border p-3 sm:p-4 shadow-sm transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-1 ${
             showZeroLeavePanel
               ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-500/15'
               : 'bg-white border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/30'

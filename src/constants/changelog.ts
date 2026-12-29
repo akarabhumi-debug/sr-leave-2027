@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.2',
+    date: '29 ธ.ค. 2026',
+    highlights: [
+      'ตัดการ์ด KPI "วันลารวม" ออก เหลือ KPI 3 การ์ด พร้อมขยายการ์ด "วันที่ไม่มีคนลา" เต็มแถวบนมือถือ',
+      'เพิ่มสวิตช์ Toggle "Block Leave (VB)" ในหน้าต่างลงวันลารายวันและ "+ ลงวันหยุด" กดเปิดเพื่อแสดงเป็น VB ได้ทันที',
+    ],
+  },
+  {
     version: '1.1',
     date: '29 ธ.ค. 2026',
     highlights: [
