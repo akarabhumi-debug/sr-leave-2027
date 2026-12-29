@@ -323,7 +323,7 @@ export function QuickRangeModal({
                     <strong
                       className={`tabular-nums ${
                         preview.projectedRest < 0
-                          ? 'text-rose-600'
+                          ? 'font-extrabold text-red-600'
                           : 'text-emerald-700'
                       }`}
                     >

@@ -119,16 +119,30 @@ export function MobilePersonalCalendar({
             </div>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-[11px] text-brand-700 font-medium leading-normal">
+            <div
+              className={`text-[11px] leading-normal ${
+                myStats.restV < 0
+                  ? 'text-red-600 font-bold'
+                  : 'text-brand-700 font-medium'
+              }`}
+            >
               พักร้อนคงเหลือ
             </div>
             <div
-              className={`text-lg font-bold tabular-nums leading-snug ${
-                myStats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+              className={`text-lg tabular-nums leading-snug ${
+                myStats.restV < 0
+                  ? 'font-extrabold text-red-600'
+                  : 'font-bold text-emerald-700'
               }`}
             >
               {formatDayCount(myStats.restV)}
-              <span className="text-xs font-normal text-slate-500">
+              <span
+                className={`text-xs ${
+                  myStats.restV < 0
+                    ? 'font-bold text-red-500'
+                    : 'font-normal text-slate-500'
+                }`}
+              >
                 /{myStats.eligible} วัน
               </span>
             </div>

@@ -182,14 +182,27 @@ export function TeamMatrixTable({
                   </td>
 
                   <td
-                    className={`text-center px-1.5 py-2 border-r border-slate-200 ${idBorderY} ${
-                      isMe ? 'bg-brand-100/80 font-bold' : 'font-semibold'
-                    } ${
-                      stats.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+                    title={
+                      stats.restV < 0
+                        ? 'ใช้สิทธิ์พักร้อนเกินโควต้าประจำปี 2027'
+                        : undefined
+                    }
+                    className={`text-center px-1.5 py-2 border-r border-slate-200 tabular-nums ${idBorderY} ${
+                      stats.restV < 0
+                        ? 'bg-rose-50/90 font-extrabold text-red-600'
+                        : isMe
+                          ? 'bg-brand-100/80 font-bold text-emerald-700'
+                          : 'font-semibold text-emerald-700'
                     }`}
                   >
                     {formatDayCount(stats.restV)}
-                    <span className="text-[10px] font-normal text-slate-500">
+                    <span
+                      className={`text-[10px] ${
+                        stats.restV < 0
+                          ? 'font-bold text-red-500'
+                          : 'font-normal text-slate-500'
+                      }`}
+                    >
                       /{stats.eligible}
                     </span>
                   </td>

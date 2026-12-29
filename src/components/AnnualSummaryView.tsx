@@ -98,15 +98,33 @@ export function AnnualSummaryView({
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] text-slate-500">คงเหลือ</span>
                   <span
-                    className={`ml-1 text-base font-bold ${
-                      s.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+                    className={`text-[10px] ${
+                      s.restV < 0
+                        ? 'text-red-600 font-bold'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    คงเหลือ
+                  </span>
+                  <span
+                    className={`ml-1 text-base tabular-nums ${
+                      s.restV < 0
+                        ? 'font-extrabold text-red-600'
+                        : 'font-bold text-emerald-700'
                     }`}
                   >
                     {formatDayCount(s.restV)}
                   </span>
-                  <span className="text-xs text-slate-400">/{s.eligible}</span>
+                  <span
+                    className={`text-xs tabular-nums ${
+                      s.restV < 0
+                        ? 'font-bold text-red-500'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    /{s.eligible}
+                  </span>
                 </div>
               </div>
 
@@ -299,10 +317,17 @@ export function AnnualSummaryView({
                         {s.tTotal > 0 ? formatDayCount(s.tTotal) : '-'}
                       </td>
                       <td
-                        className={`text-center px-2.5 py-2.5 ${rowBorderY} font-bold border-x border-slate-200 ${
-                          isMe ? 'bg-brand-100' : 'bg-slate-50/60'
-                        } ${
-                          s.restV < 0 ? 'text-rose-600' : 'text-emerald-700'
+                        title={
+                          s.restV < 0
+                            ? 'ใช้สิทธิ์พักร้อนเกินโควต้าประจำปี 2027'
+                            : undefined
+                        }
+                        className={`text-center px-2.5 py-2.5 tabular-nums ${rowBorderY} border-x border-slate-200 ${
+                          s.restV < 0
+                            ? 'bg-rose-50/90 font-extrabold text-red-600'
+                            : isMe
+                              ? 'bg-brand-100 font-bold text-emerald-700'
+                              : 'bg-slate-50/60 font-bold text-emerald-700'
                         }`}
                       >
                         {formatDayCount(s.restV)}

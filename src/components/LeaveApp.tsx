@@ -47,6 +47,7 @@ import { AnnualSummaryView } from '@/components/AnnualSummaryView';
 import { LeavePopover, type PopoverTarget } from '@/components/LeavePopover';
 import { QuickRangeModal } from '@/components/QuickRangeModal';
 import { CalendarSyncModal } from '@/components/CalendarSyncModal';
+import { ChangelogModal } from '@/components/ChangelogModal';
 import { ToastContainer } from '@/components/ToastContainer';
 
 export function LeaveApp() {
@@ -69,6 +70,7 @@ export function LeaveApp() {
   const [popoverTarget, setPopoverTarget] = useState<PopoverTarget | null>(null);
   const [rangeModalOpen, setRangeModalOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toastSeq = useRef(0);
 
@@ -639,13 +641,10 @@ export function LeaveApp() {
                 </div>
               </div>
 
-              {/* Desktop Hint (md+) */}
+              {/* Desktop Badge (md+) */}
               <div className="hidden md:flex items-center gap-2.5">
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-brand-100 text-brand-800">
                   ตารางวันลารายเดือน 2027
-                </span>
-                <span className="leading-relaxed">
-                  คลิกที่ช่องวันที่ในแถวของตนเอง (ไฮไลต์สีเหลือง) เพื่อเพิ่ม/แก้ไขวันลา
                 </span>
               </div>
 
@@ -716,12 +715,15 @@ export function LeaveApp() {
       </main>
 
       <footer className="max-w-[1600px] w-full mx-auto px-3 sm:px-6 pb-3 pt-0.5 flex justify-end">
-        <span
+        <button
           id="appVersionLabel"
-          className="text-[11px] font-mono tabular-nums text-slate-400/80 select-none leading-normal"
+          type="button"
+          onClick={() => setChangelogOpen(true)}
+          title="ดูประวัติการอัปเดต (Changelog)"
+          className="text-[11px] font-mono tabular-nums text-slate-400/80 hover:text-slate-600 transition-colors px-1.5 py-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 leading-normal"
         >
           v{APP_VERSION}
-        </span>
+        </button>
       </footer>
 
       <LeavePopover
@@ -747,6 +749,11 @@ export function LeaveApp() {
         leaveRecords={currentUserId ? leaveData[currentUserId] : undefined}
         onClose={() => setSyncModalOpen(false)}
         onNotify={showToast}
+      />
+
+      <ChangelogModal
+        isOpen={changelogOpen}
+        onClose={() => setChangelogOpen(false)}
       />
 
       <ToastContainer toasts={toasts} />
