@@ -3,7 +3,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { YEAR } from '@/constants/leaveConfig';
 import { downloadPersonalIcsFile } from '@/lib/calendarIcs';
-import { durationWeight, formatDayCount } from '@/lib/leave-utils';
+import {
+  durationWeight,
+  formatDayCount,
+  isCountableLeave,
+} from '@/lib/leave-utils';
 import type { Employee, LeaveRecord, ToastMessage } from '@/types/leave';
 
 interface CalendarSyncModalProps {
@@ -47,7 +51,8 @@ export function CalendarSyncModal({
   const stats = useMemo(() => {
     const entries = Object.values(leaveRecords ?? {});
     const totalDays = entries.reduce(
-      (sum, rec) => sum + durationWeight(rec.duration),
+      (sum, rec) =>
+        sum + (isCountableLeave(rec) ? durationWeight(rec.duration) : 0),
       0
     );
     return {

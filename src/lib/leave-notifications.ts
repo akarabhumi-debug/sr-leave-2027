@@ -15,6 +15,7 @@ import {
   formatDayCount,
   getLeaveDisplayCode,
   isBlockLeaveRemark,
+  isCountableLeave,
 } from '@/lib/leave-utils';
 import type { LeaveDuration, LeaveType } from '@/types/leave';
 
@@ -236,7 +237,7 @@ export function groupConsecutiveLeaves(
 
 function finalizeSpan(entries: NotificationLeaveEntry[]): ConsecutiveLeaveSpan {
   const totalLeaveDays = entries.reduce(
-    (sum, e) => sum + durationWeight(e.duration),
+    (sum, e) => sum + (isCountableLeave(e) ? durationWeight(e.duration) : 0),
     0
   );
   return {

@@ -13,6 +13,7 @@ import {
   getHolidayName,
   getLeaveDisplayCode,
   isBlockLeaveRemark,
+  isCountableLeave,
   isWeekend,
   toDateStr,
 } from '@/lib/leave-utils';
@@ -85,7 +86,9 @@ export function exportLeaveRecordToExcel(
           const effectiveType = isBlockLeaveRemark(entry.remark)
             ? 'V'
             : entry.type;
-          dailyCnt[d]++;
+          if (isCountableLeave(entry)) {
+            dailyCnt[d]++;
+          }
           row.push(
             entry.duration === 'FULL' ? displayCode : `${displayCode} .5`
           );
@@ -101,7 +104,8 @@ export function exportLeaveRecordToExcel(
         }
       }
 
-      row.push(v, s, g, t, v + s + g + t, remarks.join('; '));
+      // Total excludes Training (T)
+      row.push(v, s, g, t, v + s + g, remarks.join('; '));
       recordRows.push(row);
     }
 

@@ -22,6 +22,7 @@ import {
   getEmpStats,
   getHolidayName,
   getLeaveDisplayStyle,
+  isCountableLeave,
   isWeekend,
   pad2,
   toDateStr,
@@ -86,6 +87,11 @@ export function MobilePersonalCalendar({
   const activeDays = Object.keys(dailyTeam)
     .map(Number)
     .sort((a, b) => a - b);
+
+  // Count only days where at least one person has a non-Training (non-T) leave
+  const leaveActiveDaysCount = activeDays.filter((d) =>
+    dailyTeam[d].some((item) => isCountableLeave(item.entry))
+  ).length;
 
   const teamScopeText = teamFilter === 'ALL' ? 'ทั้งทีม' : teamFilter;
   const monthPrefix = `${YEAR}-${pad2(currentMonth + 1)}-`;
@@ -180,7 +186,9 @@ export function MobilePersonalCalendar({
             const dateStr = toDateStr(YEAR, currentMonth, d);
             const holiday = getHolidayName(holidays, dateStr);
             const myEntry = myRecords[dateStr];
-            const teamOff = dailyTeam[d] ?? [];
+            const teamOffCount = (dailyTeam[d] ?? []).filter((item) =>
+              isCountableLeave(item.entry)
+            ).length;
 
             if (holiday) {
               return (
@@ -257,12 +265,12 @@ export function MobilePersonalCalendar({
                 )}
                 <span
                   className={`text-[10px] leading-snug ${
-                    teamOff.length > 0
+                    teamOffCount > 0
                       ? 'text-brand-700 font-semibold'
                       : 'text-transparent'
                   }`}
                 >
-                  {teamOff.length > 0 ? `${teamOff.length} คน` : '.'}
+                  {teamOffCount > 0 ? `${teamOffCount} คน` : '.'}
                 </span>
               </button>
             );
@@ -277,7 +285,7 @@ export function MobilePersonalCalendar({
             รายการวันลา{teamScopeText} ({MONTHS_TH[currentMonth]} {YEAR})
           </h3>
           <span className="text-[11px] text-slate-500">
-            {activeDays.length} วันที่มีคนลา
+            {leaveActiveDaysCount} วันที่มีคนลา
           </span>
         </div>
 
@@ -290,6 +298,9 @@ export function MobilePersonalCalendar({
             {activeDays.map((d) => {
               const dow = new Date(YEAR, currentMonth, d).getDay();
               const list = dailyTeam[d];
+              const leaveOffCount = list.filter((item) =>
+                isCountableLeave(item.entry)
+              ).length;
               return (
                 <div
                   key={d}
@@ -300,9 +311,15 @@ export function MobilePersonalCalendar({
                       {DAYS_SHORT_TH[dow]} {d} {MONTHS_SHORT_TH[currentMonth]}{' '}
                       {YEAR}
                     </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">
-                      {list.length} คน
-                    </span>
+                    {leaveOffCount > 0 ? (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">
+                        {leaveOffCount} คน
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                        อบรม
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {list.map(({ empId, name, team, entry }) => {

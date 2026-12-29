@@ -226,6 +226,21 @@ export function getWorkingDatesInRange(
   return dates;
 }
 
+/**
+ * Returns true if the entry counts as an actual leave/absence in totals,
+ * headcounts, KPIs, and zero-leave-day checks.
+ * Training ('T') is shown for visibility only and is never summed into any total.
+ */
+export function isCountableLeave(entry: {
+  type: LeaveType;
+  remark?: string | null;
+}): boolean {
+  const effectiveType: LeaveType = isBlockLeaveRemark(entry.remark)
+    ? 'V'
+    : entry.type;
+  return effectiveType !== 'T';
+}
+
 export function computeMonthKpi(
   empList: Employee[],
   monthIdx: number,
@@ -245,27 +260,19 @@ export function computeMonthKpi(
       continue;
     }
     workingDaysCount++;
-    let dayCount = 0;
-    let peakOffCount = 0;
+    let dayLeaveCount = 0;
     for (const emp of empList) {
       const entry = leaveData[emp.id]?.[dStr];
-      if (entry) {
-        dayCount++;
-        monthLeaves += durationWeight(entry.duration);
-        const effectiveType = isBlockLeaveRemark(entry.remark)
-          ? 'V'
-          : entry.type;
-        if (effectiveType !== 'T') {
-          peakOffCount++;
-        }
-      }
+      if (!entry || !isCountableLeave(entry)) continue;
+      dayLeaveCount++;
+      monthLeaves += durationWeight(entry.duration);
     }
-    if (dayCount === 0) {
+    if (dayLeaveCount === 0) {
       const dow = new Date(YEAR, monthIdx, d).getDay();
       zeroLeaveDays.push({ day: d, dow, dateStr: dStr });
     }
-    if (peakOffCount > peakDayCount) {
-      peakDayCount = peakOffCount;
+    if (dayLeaveCount > peakDayCount) {
+      peakDayCount = dayLeaveCount;
       peakDayLabel = `${d} ${MONTHS_SHORT_TH[monthIdx]}`;
     }
   }

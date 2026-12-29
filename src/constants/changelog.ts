@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.3',
+    date: '29 ธ.ค. 2026',
+    highlights: [
+      'ตัดวันอบรม (T) ออกจากการคำนวณยอดรวม (Total) และจำนวนคนหยุดในทุกจุดทั้งระบบ — KPI วันที่ไม่มีคนลา, หยุดสูงสุด/วัน, คอลัมน์รวมเดือนนี้, แถวรวมคนหยุด/วัน, ปฏิทินมือถือ, ยอดวันลา Sync ปฏิทิน และคอลัมน์ Total / Daily Headcount ใน Excel (ยังคงแสดงป้าย T และคอลัมน์ T แยกให้เห็นตามปกติ)',
+    ],
+  },
+  {
     version: '1.2',
     date: '29 ธ.ค. 2026',
     highlights: [

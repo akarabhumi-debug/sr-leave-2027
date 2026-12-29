@@ -11,6 +11,7 @@ import {
   getGroupedEmployees,
   getHolidayName,
   getLeaveDisplayStyle,
+  isCountableLeave,
   toDateStr,
 } from '@/lib/leave-utils';
 
@@ -48,13 +49,14 @@ export function TeamMatrixTable({
     return { d, dow, wk, dateStr, holiday };
   });
 
-  // Compute daily headcounts across all displayed employees
+  // Compute daily headcounts across all displayed employees (excludes Training T)
   const dailyHeadcount = new Array<number>(totalDays + 1).fill(0);
   for (const emp of employees) {
     const recs = leaveData[emp.id] ?? {};
     for (const dayInfo of dayList) {
       if (dayInfo.holiday || dayInfo.wk) continue;
-      if (recs[dayInfo.dateStr]) {
+      const entry = recs[dayInfo.dateStr];
+      if (entry && isCountableLeave(entry)) {
         dailyHeadcount[dayInfo.d]++;
       }
     }
@@ -134,7 +136,7 @@ export function TeamMatrixTable({
               for (const dayInfo of dayList) {
                 if (dayInfo.holiday || dayInfo.wk) continue;
                 const entry = recs[dayInfo.dateStr];
-                if (entry) {
+                if (entry && isCountableLeave(entry)) {
                   monthSum += durationWeight(entry.duration);
                 }
               }

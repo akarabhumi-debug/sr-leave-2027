@@ -360,8 +360,9 @@ export function QuickRangeModal({
                 <div>
                   จำนวนวันทำงานที่นับจริง:{' '}
                   <strong className="tabular-nums">
-                    {workingDates.length} วัน ({formatDayCount(preview.totalDays)}{' '}
-                    วันลา)
+                    {type === 'T'
+                      ? `${workingDates.length} วัน (อบรม — ไม่นับรวมยอดวันลา)`
+                      : `${workingDates.length} วัน (${formatDayCount(preview.totalDays)} วันลา)`}
                   </strong>
                 </div>
                 {preview.projectedRest !== null && (

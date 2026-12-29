@@ -7,7 +7,7 @@ import type {
 
 export const YEAR = 2027;
 // Increment by +0.1 on every subsequent change until instructed otherwise
-export const APP_VERSION = '1.2';
+export const APP_VERSION = '1.3';
 export const AUTH_STORAGE_KEY = 'sr_leave_record_2027_current_user';
 export const LEAVE_COLLECTION_NAME = 'leave_entries_2027';
 export const MAX_REMARK_LENGTH = 200;
