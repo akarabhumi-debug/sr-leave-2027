@@ -8,16 +8,17 @@ import {
   type NotifiableTeamName,
 } from '@/constants/leaveConfig';
 import {
-  buildDailyReminderCard,
+  buildDailyReminderFlex,
   fetchAllLeaves2027FromFirestore,
   getBangkokNow,
+  getLineChannelAccessToken,
+  getLineTargetEnvKey,
+  getLineTargetForTeam,
   getNextWorkingDay2027,
-  getTeamsWebhookEnvKey,
-  getTeamsWebhookUrlForTeam,
   groupConsecutiveLeaves,
   isNotifiableTeam,
   isWorkingDay,
-  sendTeamsAdaptiveCard,
+  sendLinePushMessage,
   type ConsecutiveLeaveSpan,
   type NotificationLeaveEntry,
 } from '@/lib/leave-notifications';
@@ -81,7 +82,6 @@ async function handleDailyReminder(request: NextRequest) {
   const todayStr = dateOverride || bkkNow.dateStr;
 
   // Skip weekends & BOT 2027 holidays so we never re-send during long holidays
-  // (e.g. Songkran Apr 13-15 was already alerted on Mon Apr 12 at 08:30).
   if (!isWorkingDay(todayStr)) {
     return NextResponse.json({
       skipped: true,
@@ -106,7 +106,7 @@ async function handleDailyReminder(request: NextRequest) {
   try {
     const allEntries = await fetchAllLeaves2027FromFirestore();
 
-    // Group all 2027 leave entries per direct report (excluding overall Lead 11148780 & 4 Team Leads)
+    // Group all 2027 leave entries per direct report (excluding Overall Lead 11148780 & 4 Team Leads)
     const entriesByEmp = new Map<string, NotificationLeaveEntry[]>();
     for (const entry of allEntries) {
       const leadInfo = getTeamLeadForMember(entry.empId);
@@ -118,7 +118,6 @@ async function handleDailyReminder(request: NextRequest) {
     }
 
     // Collect only consecutive spans that START on `nextWorkingDay`
-    // (Prevents duplicate alerts on day 2, 3, ... of a multi-day leave)
     const spansByTeam = new Map<NotifiableTeamName, ConsecutiveLeaveSpan[]>();
     for (const t of NOTIFIABLE_TEAMS) {
       spansByTeam.set(t, []);
@@ -139,6 +138,7 @@ async function handleDailyReminder(request: NextRequest) {
       ? [teamParam as NotifiableTeamName]
       : NOTIFIABLE_TEAMS;
 
+    const lineToken = getLineChannelAccessToken();
     const results: Array<Record<string, unknown>> = [];
 
     for (const team of targetTeams) {
@@ -155,15 +155,16 @@ async function handleDailyReminder(request: NextRequest) {
         continue;
       }
 
-      const card = buildDailyReminderCard(team, nextWorkingDay, spans);
-      const webhookUrl = getTeamsWebhookUrlForTeam(team);
+      const flexMessage = buildDailyReminderFlex(team, nextWorkingDay, spans);
+      const targetId = getLineTargetForTeam(team);
 
       if (dryRun) {
         results.push({
           team,
           leadId: TEAM_LEAD_BY_TEAM[team],
           status: 'dry_run',
-          webhookConfigured: Boolean(webhookUrl),
+          lineTokenConfigured: Boolean(lineToken),
+          lineTargetConfigured: Boolean(targetId),
           memberCount: spans.length,
           spans: spans.map((s) => ({
             empId: s.empId,
@@ -172,23 +173,38 @@ async function handleDailyReminder(request: NextRequest) {
             workingDayCount: s.workingDayCount,
             totalLeaveDays: s.totalLeaveDays,
           })),
-          card,
+          flexMessage,
         });
         continue;
       }
 
-      if (!webhookUrl) {
+      if (!lineToken) {
         results.push({
           team,
           leadId: TEAM_LEAD_BY_TEAM[team],
-          status: 'webhook_unconfigured',
-          missingEnvVar: getTeamsWebhookEnvKey(team),
+          status: 'token_unconfigured',
+          missingEnvVar: 'LINE_CHANNEL_ACCESS_TOKEN',
           memberCount: spans.length,
         });
         continue;
       }
 
-      const delivery = await sendTeamsAdaptiveCard(webhookUrl, card);
+      if (!targetId) {
+        results.push({
+          team,
+          leadId: TEAM_LEAD_BY_TEAM[team],
+          status: 'target_unconfigured',
+          missingEnvVar: getLineTargetEnvKey(team),
+          memberCount: spans.length,
+        });
+        continue;
+      }
+
+      const delivery = await sendLinePushMessage(
+        lineToken,
+        targetId,
+        flexMessage
+      );
       results.push({
         team,
         leadId: TEAM_LEAD_BY_TEAM[team],
@@ -203,6 +219,7 @@ async function handleDailyReminder(request: NextRequest) {
     return NextResponse.json(
       {
         ok: !anyFailed,
+        channel: 'line',
         dryRun,
         today: todayStr,
         nextWorkingDay,

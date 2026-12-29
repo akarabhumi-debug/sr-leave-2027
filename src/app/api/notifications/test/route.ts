@@ -6,11 +6,12 @@ import {
   type NotifiableTeamName,
 } from '@/constants/leaveConfig';
 import {
-  buildTestTeamsCard,
-  getTeamsWebhookEnvKey,
-  getTeamsWebhookUrlForTeam,
+  buildTestLineFlex,
+  getLineChannelAccessToken,
+  getLineTargetEnvKey,
+  getLineTargetForTeam,
   isNotifiableTeam,
-  sendTeamsAdaptiveCard,
+  sendLinePushMessage,
 } from '@/lib/leave-notifications';
 
 export const dynamic = 'force-dynamic';
@@ -35,12 +36,8 @@ function verifySecret(request: NextRequest): { ok: boolean; reason?: string } {
 }
 
 /**
- * Protected smoke-test endpoint to verify MS Teams Workflow webhook connectivity
- * using only server-configured TEAMS_WEBHOOK_TEAM_1..4 env vars (zero SSRF risk).
- *
- * Example:
- *   POST /api/notifications/test?team=Team%201
- *   Header: Authorization: Bearer <CRON_SECRET>
+ * Protected smoke-test endpoint to verify LINE Messaging API delivery
+ * using only server-configured LINE_CHANNEL_ACCESS_TOKEN and LINE_TARGET_TEAM_1..4.
  */
 export async function POST(request: NextRequest) {
   const auth = verifySecret(request);
@@ -66,22 +63,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const lineToken = getLineChannelAccessToken();
+  if (!lineToken) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'LINE_CHANNEL_ACCESS_TOKEN is not configured in Vercel',
+      },
+      { status: 503 }
+    );
+  }
+
   const results: Array<Record<string, unknown>> = [];
 
   for (const team of teamsToTest) {
-    const webhookUrl = getTeamsWebhookUrlForTeam(team);
-    if (!webhookUrl) {
+    const targetId = getLineTargetForTeam(team);
+    if (!targetId) {
       results.push({
         team,
         leadId: TEAM_LEAD_BY_TEAM[team],
-        status: 'webhook_unconfigured',
-        missingEnvVar: getTeamsWebhookEnvKey(team),
+        status: 'target_unconfigured',
+        missingEnvVar: getLineTargetEnvKey(team),
       });
       continue;
     }
 
-    const card = buildTestTeamsCard(team);
-    const delivery = await sendTeamsAdaptiveCard(webhookUrl, card);
+    const flexMessage = buildTestLineFlex(team);
+    const delivery = await sendLinePushMessage(lineToken, targetId, flexMessage);
     results.push({
       team,
       leadId: TEAM_LEAD_BY_TEAM[team],
@@ -93,7 +101,7 @@ export async function POST(request: NextRequest) {
 
   const anyFailed = results.some((r) => r.status === 'failed');
   return NextResponse.json(
-    { ok: !anyFailed, results },
+    { ok: !anyFailed, channel: 'line', results },
     { status: anyFailed ? 502 : 200 }
   );
 }

@@ -5,13 +5,14 @@ import {
   YEAR,
 } from '@/constants/leaveConfig';
 import {
-  buildInstantAlertCard,
+  buildInstantAlertFlex,
   fetchEmployeeLeaves2027FromFirestore,
   filterUrgentDates,
   getBangkokNow,
-  getTeamsWebhookUrlForTeam,
+  getLineChannelAccessToken,
+  getLineTargetForTeam,
   groupConsecutiveLeaves,
-  sendTeamsAdaptiveCard,
+  sendLinePushMessage,
   type ConsecutiveLeaveSpan,
   type NotificationLeaveEntry,
 } from '@/lib/leave-notifications';
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
       )
     : [];
 
-  // Only notify for direct reports in Team 1-4 (never for Overall Lead 11148780 or Team Leads)
+  // Only notify for direct reports in Team 1-4 (never Overall Lead 11148780 or Team Leads)
   const leadInfo = getTeamLeadForMember(empId);
   if (!leadInfo) {
     return NextResponse.json({
@@ -83,11 +84,12 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const webhookUrl = getTeamsWebhookUrlForTeam(leadInfo.team);
-  if (!webhookUrl) {
+  const lineToken = getLineChannelAccessToken();
+  const targetId = getLineTargetForTeam(leadInfo.team);
+  if (!lineToken || !targetId) {
     return NextResponse.json({
       sent: false,
-      reason: 'Teams webhook not configured for this team yet',
+      reason: 'LINE credentials or team target not configured yet',
       team: leadInfo.team,
     });
   }
@@ -140,11 +142,16 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const card = buildInstantAlertCard(leadInfo.team, action, targetSpans);
-    const delivery = await sendTeamsAdaptiveCard(webhookUrl, card);
+    const flexMessage = buildInstantAlertFlex(
+      leadInfo.team,
+      action,
+      targetSpans
+    );
+    const delivery = await sendLinePushMessage(lineToken, targetId, flexMessage);
 
     return NextResponse.json({
       sent: delivery.ok,
+      channel: 'line',
       team: leadInfo.team,
       leadId: leadInfo.leadId,
       httpStatus: delivery.status,
@@ -153,7 +160,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error('[instant-alert] Error:', err);
     return NextResponse.json(
-      { sent: false, error: 'Failed to deliver instant MS Teams alert' },
+      { sent: false, error: 'Failed to deliver instant LINE alert' },
       { status: 500 }
     );
   }

@@ -1,9 +1,9 @@
+import { createHmac, timingSafeEqual } from 'crypto';
 import {
   BOT_HOLIDAYS_2027,
   DAYS_SHORT_TH,
   EMPLOYEE_ID_SET,
   LEAVE_COLLECTION_NAME,
-  LEAVE_TYPES,
   MONTHS_SHORT_TH,
   NOTIFIABLE_TEAMS,
   TEAM_LEAD_BY_TEAM,
@@ -40,6 +40,8 @@ const VALID_LEAVE_TYPES = new Set<string>(['V', 'S', 'G', 'T']);
 const VALID_DURATIONS = new Set<string>(['FULL', 'AM', 'PM']);
 
 const APP_PUBLIC_URL = 'https://sr-leave-2027.vercel.app';
+const LINE_PUSH_ENDPOINT = 'https://api.line.me/v2/bot/message/push';
+const LINE_REPLY_ENDPOINT = 'https://api.line.me/v2/bot/message/reply';
 
 const LEAVE_TITLE_TH: Record<LeaveType, string> = {
   V: 'พักร้อน',
@@ -54,26 +56,57 @@ const DURATION_SHORT_TH: Record<LeaveDuration, string> = {
   PM: 'ครึ่งบ่าย (13:00–17:30)',
 };
 
-const TEAM_WEBHOOK_ENV_KEY: Record<NotifiableTeamName, string> = {
-  'Team 1': 'TEAMS_WEBHOOK_TEAM_1',
-  'Team 2': 'TEAMS_WEBHOOK_TEAM_2',
-  'Team 3': 'TEAMS_WEBHOOK_TEAM_3',
-  'Team 4': 'TEAMS_WEBHOOK_TEAM_4',
+const TEAM_LINE_TARGET_ENV_KEY: Record<NotifiableTeamName, string> = {
+  'Team 1': 'LINE_TARGET_TEAM_1',
+  'Team 2': 'LINE_TARGET_TEAM_2',
+  'Team 3': 'LINE_TARGET_TEAM_3',
+  'Team 4': 'LINE_TARGET_TEAM_4',
 };
 
-export function getTeamsWebhookEnvKey(team: NotifiableTeamName): string {
-  return TEAM_WEBHOOK_ENV_KEY[team];
+export function getLineTargetEnvKey(team: NotifiableTeamName): string {
+  return TEAM_LINE_TARGET_ENV_KEY[team];
 }
 
-export function getTeamsWebhookUrlForTeam(
-  team: NotifiableTeamName
-): string | null {
-  const key = TEAM_WEBHOOK_ENV_KEY[team];
+export function getLineChannelAccessToken(): string | null {
+  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN?.trim() ?? '';
+  return token || null;
+}
+
+export function getLineChannelSecret(): string | null {
+  const secret = process.env.LINE_CHANNEL_SECRET?.trim() ?? '';
+  return secret || null;
+}
+
+/**
+ * Valid LINE push target IDs:
+ * - U... (1-on-1 userId)
+ * - C... (groupId)
+ * - R... (roomId)
+ */
+export function getLineTargetForTeam(team: NotifiableTeamName): string | null {
+  const key = TEAM_LINE_TARGET_ENV_KEY[team];
   const raw = process.env[key]?.trim() ?? '';
-  if (!raw || !/^https:\/\/.+/i.test(raw)) {
+  if (!raw || !/^[UCR][0-9a-fA-F]{16,}$/.test(raw)) {
     return null;
   }
   return raw;
+}
+
+/**
+ * Verify LINE webhook X-Line-Signature header using HMAC-SHA256.
+ */
+export function verifyLineSignature(
+  rawBody: string,
+  signatureHeader: string,
+  channelSecret: string
+): boolean {
+  if (!signatureHeader || !channelSecret) return false;
+  const expected = createHmac('sha256', channelSecret)
+    .update(rawBody)
+    .digest('base64');
+  const a = Buffer.from(signatureHeader);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /**
@@ -173,7 +206,6 @@ export function groupConsecutiveLeaves(
     const prev = bucket[bucket.length - 1];
     const curr = sorted[i];
 
-    // Deduplicate identical date just in case
     if (curr.leaveDate === prev.leaveDate) {
       bucket[bucket.length - 1] = curr;
       continue;
@@ -208,7 +240,7 @@ function finalizeSpan(entries: NotificationLeaveEntry[]): ConsecutiveLeaveSpan {
 }
 
 /**
- * Format a ConsecutiveLeaveSpan into readable Thai lines for MS Teams Adaptive Cards.
+ * Format a ConsecutiveLeaveSpan into readable Thai lines for LINE Flex Messages.
  */
 export function formatSpanSummary(span: ConsecutiveLeaveSpan): {
   typeBadge: string;
@@ -231,15 +263,9 @@ export function formatSpanSummary(span: ConsecutiveLeaveSpan): {
     const only = span.entries[0];
     dateLine = `${formatThaiDateShort(only.leaveDate)} (${DURATION_SHORT_TH[only.duration]})`;
   } else {
-    const sameMonth =
-      span.startDate.slice(0, 7) === span.endDate.slice(0, 7);
     const startLabel = formatThaiDateShort(span.startDate, false);
     const endLabel = formatThaiDateShort(span.endDate, true);
-    const rangeStr = sameMonth
-      ? `${startLabel} – ${endLabel}`
-      : `${startLabel} – ${endLabel}`;
-
-    dateLine = `${rangeStr} (${span.workingDayCount} วันทำงาน / รวม ${formatDayCount(span.totalLeaveDays)} วันลา)`;
+    dateLine = `${startLabel} – ${endLabel} (${span.workingDayCount} วันทำงาน / รวม ${formatDayCount(span.totalLeaveDays)} วันลา)`;
 
     if (!allFull || uniqueTypes.length > 1) {
       const breakdown = span.entries
@@ -302,7 +328,7 @@ export function filterUrgentDates(
 }
 
 // ============================================================================
-// Firestore REST Readers (Server-side, zero extra SDK dependencies)
+// Firestore REST Readers (Server-side, Firestore Enterprise compatible)
 // ============================================================================
 
 interface FirestoreDocFields {
@@ -437,170 +463,239 @@ export async function fetchEmployeeLeaves2027FromFirestore(
 }
 
 // ============================================================================
-// Microsoft Teams Workflows Adaptive Card v1.4 Builders & Sender
+// LINE Messaging API Flex Message Builders & Senders
 // ============================================================================
 
-export interface TeamsAdaptiveCardPayload {
-  type: 'message';
-  attachments: Array<{
-    contentType: 'application/vnd.microsoft.card.adaptive';
-    contentUrl: null;
-    content: Record<string, unknown>;
-  }>;
+export interface LineFlexMessage {
+  type: 'flex';
+  altText: string;
+  contents: Record<string, unknown>;
 }
 
-function buildSpanCardItems(spans: ConsecutiveLeaveSpan[]): Record<string, unknown>[] {
-  return spans.map((span) => {
+interface FlexThemeColors {
+  headerBg: string;
+  headerText: string;
+  headerSubText: string;
+}
+
+const LINE_THEME: Record<'daily' | 'urgent' | 'cancel', FlexThemeColors> = {
+  // Krungsri Yellow primary header for 08:30 daily reminder & tests
+  daily: {
+    headerBg: '#FFD400',
+    headerText: '#2B2623',
+    headerSubText: '#4A3300',
+  },
+  // Rose alert header for urgent same-day / post-08:30 leave
+  urgent: {
+    headerBg: '#DC2626',
+    headerText: '#FFFFFF',
+    headerSubText: '#FEE2E2',
+  },
+  // Emerald header for cancelled urgent leave
+  cancel: {
+    headerBg: '#059669',
+    headerText: '#FFFFFF',
+    headerSubText: '#D1FAE5',
+  },
+};
+
+function buildSpanFlexBoxes(
+  spans: ConsecutiveLeaveSpan[]
+): Record<string, unknown>[] {
+  return spans.map((span, idx) => {
     const formatted = formatSpanSummary(span);
-    const items: Record<string, unknown>[] = [
+    const contents: Record<string, unknown>[] = [
       {
-        type: 'TextBlock',
-        text: `• **${span.empId}**  ${formatted.typeBadge}`,
-        wrap: true,
-        weight: 'Bolder',
-        spacing: 'Small',
+        type: 'box',
+        layout: 'baseline',
+        spacing: 'sm',
+        contents: [
+          {
+            type: 'text',
+            text: span.empId,
+            weight: 'bold',
+            size: 'md',
+            color: '#0F172A',
+            flex: 0,
+          },
+          {
+            type: 'text',
+            text: formatted.typeBadge,
+            weight: 'bold',
+            size: 'sm',
+            color: '#8C6000',
+            wrap: true,
+          },
+        ],
       },
       {
-        type: 'TextBlock',
+        type: 'text',
         text: formatted.dateLine,
+        size: 'sm',
+        color: '#334155',
         wrap: true,
-        spacing: 'None',
-        isSubtle: false,
+        margin: 'xs',
       },
     ];
 
     if (formatted.detailLine) {
-      items.push({
-        type: 'TextBlock',
+      contents.push({
+        type: 'text',
         text: formatted.detailLine,
+        size: 'xs',
+        color: '#64748B',
         wrap: true,
-        spacing: 'None',
-        size: 'Small',
-        isSubtle: true,
+        margin: 'xs',
       });
     }
 
     if (formatted.remarkLine) {
-      items.push({
-        type: 'TextBlock',
+      contents.push({
+        type: 'text',
         text: formatted.remarkLine,
+        size: 'xs',
+        color: '#64748B',
         wrap: true,
-        spacing: 'None',
-        size: 'Small',
-        isSubtle: true,
+        margin: 'xs',
       });
     }
 
     return {
-      type: 'Container',
-      style: 'emphasis',
-      spacing: 'Small',
-      items,
+      type: 'box',
+      layout: 'vertical',
+      backgroundColor: '#FFFDF0',
+      borderColor: '#FFEB85',
+      borderWidth: '1px',
+      cornerRadius: '10px',
+      paddingAll: '12px',
+      margin: idx === 0 ? 'none' : 'sm',
+      contents,
     };
   });
 }
 
-function wrapAdaptiveCard(
+function buildLineFlexBubble(
+  altText: string,
   headerTitle: string,
   subtitle: string,
-  accentStyle: 'warning' | 'attention' | 'good',
+  variant: 'daily' | 'urgent' | 'cancel',
   spans: ConsecutiveLeaveSpan[],
   footerNote: string
-): TeamsAdaptiveCardPayload {
+): LineFlexMessage {
+  const theme = LINE_THEME[variant];
+
   return {
-    type: 'message',
-    attachments: [
-      {
-        contentType: 'application/vnd.microsoft.card.adaptive',
-        contentUrl: null,
-        content: {
-          $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
-          type: 'AdaptiveCard',
-          version: '1.4',
-          body: [
-            {
-              type: 'Container',
-              style: accentStyle,
-              bleed: true,
-              items: [
-                {
-                  type: 'TextBlock',
-                  text: headerTitle,
-                  weight: 'Bolder',
-                  size: 'Medium',
-                  wrap: true,
-                },
-                {
-                  type: 'TextBlock',
-                  text: subtitle,
-                  spacing: 'None',
-                  size: 'Small',
-                  isSubtle: true,
-                  wrap: true,
-                },
-              ],
-            },
-            ...buildSpanCardItems(spans),
-            {
-              type: 'TextBlock',
-              text: footerNote,
-              size: 'Small',
-              isSubtle: true,
-              wrap: true,
-              spacing: 'Medium',
-            },
-          ],
-          actions: [
-            {
-              type: 'Action.OpenUrl',
-              title: 'เปิดตารางวันลา 2027',
-              url: APP_PUBLIC_URL,
-            },
-          ],
-        },
+    type: 'flex',
+    // LINE altText max length is 400 chars
+    altText: altText.slice(0, 400),
+    contents: {
+      type: 'bubble',
+      size: 'mega',
+      header: {
+        type: 'box',
+        layout: 'vertical',
+        backgroundColor: theme.headerBg,
+        paddingAll: '16px',
+        contents: [
+          {
+            type: 'text',
+            text: headerTitle,
+            weight: 'bold',
+            size: 'md',
+            color: theme.headerText,
+            wrap: true,
+          },
+          {
+            type: 'text',
+            text: subtitle,
+            size: 'xs',
+            color: theme.headerSubText,
+            wrap: true,
+            margin: 'xs',
+          },
+        ],
       },
-    ],
+      body: {
+        type: 'box',
+        layout: 'vertical',
+        paddingAll: '14px',
+        contents: [
+          ...buildSpanFlexBoxes(spans),
+          {
+            type: 'text',
+            text: footerNote,
+            size: 'xxs',
+            color: '#64748B',
+            wrap: true,
+            margin: 'md',
+          },
+        ],
+      },
+      footer: {
+        type: 'box',
+        layout: 'vertical',
+        paddingAll: '12px',
+        paddingTop: '0px',
+        contents: [
+          {
+            type: 'button',
+            style: 'primary',
+            color: '#2B2623',
+            height: 'sm',
+            action: {
+              type: 'uri',
+              label: 'เปิดตารางวันลา 2027',
+              uri: APP_PUBLIC_URL,
+            },
+          },
+        ],
+      },
+    },
   };
 }
 
-export function buildDailyReminderCard(
+export function buildDailyReminderFlex(
   team: NotifiableTeamName,
   nextWorkingDay: string,
   spans: ConsecutiveLeaveSpan[]
-): TeamsAdaptiveCardPayload {
+): LineFlexMessage {
   const leadId = TEAM_LEAD_BY_TEAM[team];
-  return wrapAdaptiveCard(
+  const dateShort = formatThaiDateShort(nextWorkingDay);
+  return buildLineFlexBubble(
+    `📅 แจ้งเตือนวันลาลูกทีม ${team} (${dateShort} · ${spans.length} คน)`,
     `📅 แจ้งเตือนวันลาลูกทีมล่วงหน้า — ${team}`,
-    `เริ่มลาวันทำงานถัดไป: ${formatThaiDateShort(nextWorkingDay)} (${spans.length} คน) · Team Lead: ${leadId}`,
-    'warning',
+    `เริ่มลาวันทำงานถัดไป: ${dateShort} (${spans.length} คน) · Lead: ${leadId}`,
+    'daily',
     spans,
-    'หากลูกทีมลาต่อเนื่องหลายวัน ระบบรวมแสดงเป็น 1 รายการ (ข้ามวันหยุดเสาร์–อาทิตย์และวันหยุด BOT ให้อัตโนมัติ)'
+    'หากลูกทีมลาต่อเนื่องหลายวัน ระบบรวมแสดงเป็น 1 รายการ (ข้าม ส.–อา. และวันหยุด BOT อัตโนมัติ)'
   );
 }
 
-export function buildInstantAlertCard(
+export function buildInstantAlertFlex(
   team: NotifiableTeamName,
   action: 'upsert' | 'delete',
   spans: ConsecutiveLeaveSpan[]
-): TeamsAdaptiveCardPayload {
+): LineFlexMessage {
   const leadId = TEAM_LEAD_BY_TEAM[team];
   const isDelete = action === 'delete';
-  return wrapAdaptiveCard(
+  const empIds = spans.map((s) => s.empId).join(', ');
+  return buildLineFlexBubble(
+    isDelete
+      ? `↩️ ยกเลิกวันลากระชั้นชิด ${team} (${empIds})`
+      : `⚡ แจ้งเตือนวันลากระชั้นชิด ${team} (${empIds})`,
     isDelete
       ? `↩️ ยกเลิกวันลากระชั้นชิด — ${team}`
       : `⚡ แจ้งเตือนวันลากระชั้นชิด — ${team}`,
     isDelete
-      ? `ลูกทีมยกเลิกวันลาที่มีผลวันนี้/วันทำงานถัดไป · Team Lead: ${leadId}`
-      : `ลูกทีมลงหรือแก้ไขวันลาที่มีผลวันนี้/วันทำงานถัดไป · Team Lead: ${leadId}`,
-    isDelete ? 'good' : 'attention',
+      ? `ลูกทีมยกเลิกวันลาที่มีผลวันนี้/วันทำงานถัดไป · Lead: ${leadId}`
+      : `ลูกทีมลงหรือแก้ไขวันลาที่มีผลวันนี้/วันทำงานถัดไป · Lead: ${leadId}`,
+    isDelete ? 'cancel' : 'urgent',
     spans,
-    'แจ้งเตือนทันทีเฉพาะรายการวันลาที่มีผลวันนี้ หรือวันทำงานถัดไปหลังเวลา 08:30 น.'
+    'แจ้งเตือนทันทีเฉพาะรายการที่มีผลวันนี้ หรือวันทำงานถัดไปหลังเวลา 08:30 น.'
   );
 }
 
-export function buildTestTeamsCard(
-  team: NotifiableTeamName
-): TeamsAdaptiveCardPayload {
+export function buildTestLineFlex(team: NotifiableTeamName): LineFlexMessage {
   const leadId = TEAM_LEAD_BY_TEAM[team];
   const sampleSpan: ConsecutiveLeaveSpan = {
     empId: '11284338',
@@ -614,42 +709,50 @@ export function buildTestTeamsCard(
         leaveDate: '2027-01-12',
         type: 'V',
         duration: 'FULL',
-        remark: 'ข้อความทดสอบระบบแจ้งเตือน MS Teams (ไม่ใช่รายการลาจริง)',
+        remark: 'ข้อความทดสอบระบบแจ้งเตือน LINE (ไม่ใช่รายการลาจริง)',
       },
       {
         empId: '11284338',
         leaveDate: '2027-01-13',
         type: 'V',
         duration: 'FULL',
-        remark: 'ข้อความทดสอบระบบแจ้งเตือน MS Teams (ไม่ใช่รายการลาจริง)',
+        remark: 'ข้อความทดสอบระบบแจ้งเตือน LINE (ไม่ใช่รายการลาจริง)',
       },
       {
         empId: '11284338',
         leaveDate: '2027-01-14',
         type: 'V',
         duration: 'FULL',
-        remark: 'ข้อความทดสอบระบบแจ้งเตือน MS Teams (ไม่ใช่รายการลาจริง)',
+        remark: 'ข้อความทดสอบระบบแจ้งเตือน LINE (ไม่ใช่รายการลาจริง)',
       },
     ],
   };
 
-  return wrapAdaptiveCard(
+  return buildLineFlexBubble(
+    `🧪 ทดสอบแจ้งเตือนวันลา LINE — ${team}`,
     `🧪 ทดสอบระบบแจ้งเตือนวันลา — ${team}`,
-    `เชื่อมต่อ Microsoft Teams สำเร็จ · Team Lead: ${leadId}`,
-    'warning',
+    `เชื่อมต่อ LINE Messaging API สำเร็จ · Team Lead: ${leadId}`,
+    'daily',
     [sampleSpan],
-    `ตัวอย่างการรวมวันลาต่อเนื่อง 3 วันเป็น 1 Event (แสดงเฉพาะรหัส 8 หลัก ตามนโยบายความเป็นส่วนตัว · ${LEAVE_TYPES.V.shortTh})`
+    'ตัวอย่างการรวมวันลาต่อเนื่อง 3 วันเป็น 1 Event (แสดงเฉพาะรหัส 8 หลัก ตามนโยบายความเป็นส่วนตัว)'
   );
 }
 
-export async function sendTeamsAdaptiveCard(
-  webhookUrl: string,
-  payload: TeamsAdaptiveCardPayload
+export async function sendLinePushMessage(
+  channelAccessToken: string,
+  toTargetId: string,
+  message: LineFlexMessage
 ): Promise<{ ok: boolean; status: number; detail?: string }> {
-  const res = await fetch(webhookUrl, {
+  const res = await fetch(LINE_PUSH_ENDPOINT, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${channelAccessToken}`,
+    },
+    body: JSON.stringify({
+      to: toTargetId,
+      messages: [message],
+    }),
   });
 
   if (!res.ok) {
@@ -662,6 +765,25 @@ export async function sendTeamsAdaptiveCard(
   }
 
   return { ok: true, status: res.status };
+}
+
+export async function sendLineReplyText(
+  channelAccessToken: string,
+  replyToken: string,
+  text: string
+): Promise<{ ok: boolean; status: number }> {
+  const res = await fetch(LINE_REPLY_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${channelAccessToken}`,
+    },
+    body: JSON.stringify({
+      replyToken,
+      messages: [{ type: 'text', text }],
+    }),
+  });
+  return { ok: res.ok, status: res.status };
 }
 
 export function isNotifiableTeam(value: string): value is NotifiableTeamName {

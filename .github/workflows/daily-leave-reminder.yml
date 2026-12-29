@@ -1,4 +1,4 @@
-name: Daily Team Leave Reminder (MS Teams)
+name: Daily Team Leave Reminder (LINE)
 
 on:
   schedule:
@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Run mode (daily_reminder or test_webhook)'
+        description: 'Run mode (daily_reminder or test_line)'
         required: true
         default: 'daily_reminder'
         type: choice
         options:
           - daily_reminder
-          - test_webhook
+          - test_line
       team:
         description: 'Target team filter (ALL, Team 1, Team 2, Team 3, Team 4)'
         required: false
@@ -26,7 +26,7 @@ on:
           - Team 3
           - Team 4
       dry_run:
-        description: 'Dry run only (preview without sending to MS Teams)'
+        description: 'Dry run only (preview without sending to LINE)'
         required: false
         default: false
         type: boolean
@@ -37,10 +37,10 @@ on:
         type: string
 
 jobs:
-  notify-teams:
+  notify-line:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Vercel MS Teams Notification Endpoint
+      - name: Trigger Vercel LINE Notification Endpoint
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           APP_URL: https://sr-leave-2027.vercel.app
@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
 
-          if [ "$RUN_MODE" = "test_webhook" ]; then
+          if [ "$RUN_MODE" = "test_line" ]; then
             URL="${APP_URL}/api/notifications/test"
             if [ -n "$TARGET_TEAM" ]; then
               ENCODED_TEAM=$(python3 -c 'import urllib.parse, os; print(urllib.parse.quote(os.environ["TARGET_TEAM"]))')
