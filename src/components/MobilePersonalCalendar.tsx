@@ -44,6 +44,7 @@ interface MobilePersonalCalendarProps {
 
 interface DailyTeamItem {
   empId: string;
+  name: string;
   team: TeamName;
   entry: LeaveRecord;
 }
@@ -77,7 +78,7 @@ export function MobilePersonalCalendar({
         !getHolidayName(holidays, dStr)
       ) {
         if (!dailyTeam[d]) dailyTeam[d] = [];
-        dailyTeam[d].push({ empId: emp.id, team: emp.team, entry });
+        dailyTeam[d].push({ empId: emp.id, name: emp.name, team: emp.team, entry });
       }
     }
   }
@@ -103,7 +104,10 @@ export function MobilePersonalCalendar({
             </div>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
               <span className="text-sm font-bold text-brand-950 font-mono tabular-nums">
-                รหัส {myEmp.id}
+                {myEmp.id}
+              </span>
+              <span className="text-xs font-semibold text-brand-900 truncate">
+                {myEmp.name}
               </span>
               <span
                 className={`px-2 py-0.5 rounded-md border text-[11px] font-bold leading-normal ${
@@ -287,7 +291,7 @@ export function MobilePersonalCalendar({
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {list.map(({ empId, team, entry }) => {
+                    {list.map(({ empId, name, team, entry }) => {
                       const meta = LEAVE_TYPES[entry.type] ?? LEAVE_TYPES.V;
                       const tMeta = TEAM_META[team];
                       const isMe = empId === currentUserId;
@@ -306,6 +310,7 @@ export function MobilePersonalCalendar({
                             className={`w-1.5 h-1.5 rounded-full ${tMeta.dot}`}
                           />
                           <span className="font-mono">{empId}</span>
+                          <span className="font-medium">{name}</span>
                           <span className="text-[9px] opacity-75">
                             ({tMeta.label})
                           </span>

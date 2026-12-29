@@ -187,7 +187,10 @@ export function LeaveApp() {
       } catch {
         // Ignore storage write errors
       }
-      showToast(`เข้าสู่ระบบด้วยรหัส ${found.id} (${found.team})`, 'success');
+      showToast(
+        `เข้าสู่ระบบด้วยรหัส ${found.id} (${found.name} · ${found.team})`,
+        'success'
+      );
       return { ok: true };
     },
     [showToast]

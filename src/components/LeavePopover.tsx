@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { LeaveDuration, LeaveRecord, LeaveType } from '@/types/leave';
 import {
   DAYS_SHORT_TH,
+  EMPLOYEE_NAME_BY_ID,
   LEAVE_TYPE_LIST,
   LEAVE_TYPES,
   MAX_REMARK_LENGTH,
@@ -138,9 +139,14 @@ export function LeavePopover({
           <div>
             <div
               id="popEmpName"
-              className="text-base sm:text-sm font-bold text-slate-900 font-mono tabular-nums leading-snug"
+              className="text-base sm:text-sm font-bold text-slate-900 leading-snug flex items-baseline gap-1.5 flex-wrap"
             >
-              {target.empId}
+              <span className="font-mono tabular-nums">{target.empId}</span>
+              {EMPLOYEE_NAME_BY_ID[target.empId] && (
+                <span className="text-xs font-semibold text-slate-600">
+                  {EMPLOYEE_NAME_BY_ID[target.empId]}
+                </span>
+              )}
             </div>
             <div id="popDateLabel" className="text-xs text-slate-500 leading-normal mt-0.5">
               {dateLabel}

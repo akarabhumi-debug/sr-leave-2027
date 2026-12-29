@@ -170,7 +170,7 @@ export function QuickRangeModal({
               className="w-full min-h-[44px] sm:min-h-[40px] px-3 py-2 text-xs sm:text-sm leading-normal rounded-xl border border-slate-200 bg-slate-100 text-slate-700 font-mono font-semibold cursor-not-allowed"
             >
               <option value={currentUser.id}>
-                {currentUser.id} — {currentUser.team} (สิทธิ์{' '}
+                {currentUser.id} · {currentUser.name} — {currentUser.team} (สิทธิ์{' '}
                 {currentUser.quota_2027} วัน)
               </option>
             </select>

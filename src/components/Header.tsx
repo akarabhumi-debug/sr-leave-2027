@@ -116,12 +116,19 @@ export function Header({
               >
                 <div className="flex items-center gap-1.5 text-brand-950 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-brand-400 shrink-0" />
-                  <span className="text-brand-700 font-medium">รหัส:</span>
                   <span
                     id="currentUserLabel"
-                    className="font-bold font-mono tabular-nums truncate"
+                    className="truncate"
                   >
-                    {currentUser.id} ({currentUser.team})
+                    <span className="font-bold font-mono tabular-nums">
+                      {currentUser.id}
+                    </span>{' '}
+                    <span className="font-semibold text-brand-900">
+                      {currentUser.name}
+                    </span>{' '}
+                    <span className="text-brand-700 font-medium">
+                      ({currentUser.team})
+                    </span>
                   </span>
                 </div>
                 <button

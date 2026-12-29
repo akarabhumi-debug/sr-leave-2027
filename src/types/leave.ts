@@ -14,6 +14,7 @@ export type RealtimeStatus = 'connecting' | 'live' | 'offline' | 'unconfigured';
 
 export interface Employee {
   id: string;
+  name: string;
   team: TeamName;
   team_order: number;
   sort_order: number;

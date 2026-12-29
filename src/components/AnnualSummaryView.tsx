@@ -69,24 +69,33 @@ export function AnnualSummaryView({
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span
-                    className={`font-bold font-mono text-sm ${
-                      isMe ? 'text-brand-950' : 'text-slate-900'
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className={`font-bold font-mono text-sm ${
+                        isMe ? 'text-brand-950' : 'text-slate-900'
+                      }`}
+                    >
+                      {emp.id}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${tMeta.badge}`}
+                    >
+                      {tMeta.label}
+                    </span>
+                    {isMe && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-brand-400 text-brand-950 text-[9px] font-bold">
+                        คุณ
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    className={`text-xs truncate mt-0.5 ${
+                      isMe ? 'text-brand-800 font-semibold' : 'text-slate-600 font-medium'
                     }`}
                   >
-                    {emp.id}
-                  </span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${tMeta.badge}`}
-                  >
-                    {tMeta.label}
-                  </span>
-                  {isMe && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-brand-400 text-brand-950 text-[9px] font-bold">
-                      คุณ
-                    </span>
-                  )}
+                    {emp.name}
+                  </div>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="text-[10px] text-slate-500">คงเหลือ</span>
@@ -175,7 +184,7 @@ export function AnnualSummaryView({
           <thead>
             <tr className="text-slate-600">
               <th className="sticky top-0 z-20 bg-slate-50 text-left px-3 py-2.5 font-semibold border-r border-b border-slate-200">
-                รหัสพนักงาน
+                พนักงาน
               </th>
               <th className="sticky top-0 z-20 bg-slate-50 text-center px-2.5 py-2.5 font-semibold border-b border-slate-200">
                 สิทธิ์ 2027
@@ -247,13 +256,13 @@ export function AnnualSummaryView({
                       } transition-colors`}
                     >
                       <td
-                        className={`px-3 py-2.5 border-r border-slate-200 ${idBorderY} ${
+                        className={`px-3 py-1.5 border-r border-slate-200 ${idBorderY} ${
                           isMe ? 'border-l-4 border-l-brand-500 bg-brand-100' : ''
                         }`}
                       >
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 leading-tight">
                           <span
-                            className={`font-mono font-bold ${
+                            className={`font-mono font-bold tabular-nums ${
                               isMe ? 'text-brand-950' : 'text-slate-800'
                             }`}
                           >
@@ -265,6 +274,13 @@ export function AnnualSummaryView({
                               คุณ
                             </span>
                           )}
+                        </div>
+                        <div
+                          className={`text-[11px] leading-tight truncate mt-0.5 ${
+                            isMe ? 'text-brand-800 font-semibold' : 'text-slate-500 font-medium'
+                          }`}
+                        >
+                          {emp.name}
                         </div>
                       </td>
                       <td className={`text-center px-2.5 py-2.5 ${rowBorderY} font-semibold text-slate-700`}>

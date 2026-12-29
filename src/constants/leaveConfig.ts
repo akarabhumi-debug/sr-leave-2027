@@ -154,33 +154,37 @@ export const TEAM_META: Record<TeamName, TeamMeta> = {
   },
 };
 
-// Exact 17-member roster (Employee ID only — no personal names; Team 2 and Team 3 swapped)
+// Exact 17-member roster (ordered top-to-bottom by team)
 export const EMPLOYEES: Employee[] = [
   // Lead (1)
-  { id: '11148780', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20 },
+  { id: '11148780', name: 'Kridsada R.', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20 },
   // Team 1 (5)
-  { id: '11210754', team: 'Team 1', team_order: 1, sort_order: 2, quota_2027: 15 },
-  { id: '11284338', team: 'Team 1', team_order: 1, sort_order: 3, quota_2027: 15 },
-  { id: '11314408', team: 'Team 1', team_order: 1, sort_order: 4, quota_2027: 15 },
-  { id: '30002582', team: 'Team 1', team_order: 1, sort_order: 5, quota_2027: 20 },
-  { id: '11451796', team: 'Team 1', team_order: 1, sort_order: 6, quota_2027: 10 },
+  { id: '11210754', name: 'Woramon P.', team: 'Team 1', team_order: 1, sort_order: 2, quota_2027: 15 },
+  { id: '11284338', name: 'Pavena Y.', team: 'Team 1', team_order: 1, sort_order: 3, quota_2027: 15 },
+  { id: '11314408', name: 'Akarabhumi K.', team: 'Team 1', team_order: 1, sort_order: 4, quota_2027: 15 },
+  { id: '30002582', name: 'Anucha S.', team: 'Team 1', team_order: 1, sort_order: 5, quota_2027: 20 },
+  { id: '11451796', name: 'Kannika L.', team: 'Team 1', team_order: 1, sort_order: 6, quota_2027: 10 },
   // Team 2 (4)
-  { id: '30003468', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20 },
-  { id: '11272085', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 15 },
-  { id: '30001207', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 20 },
-  { id: '11272804', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
+  { id: '30003468', name: 'Sittiroj K.', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20 },
+  { id: '11272085', name: 'Panida T.', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 15 },
+  { id: '30001207', name: 'Naraphat S.', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 20 },
+  { id: '11272804', name: 'Rattana M.', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
   // Team 3 (5)
-  { id: '30001015', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20 },
-  { id: '11329034', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 15 },
-  { id: '11337557', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
-  { id: '11449774', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 10 },
-  { id: '11389723', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
+  { id: '30001015', name: 'Vanida P.', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20 },
+  { id: '11329034', name: 'Natta N.', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 15 },
+  { id: '11337557', name: 'Wanna W.', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
+  { id: '11449774', name: 'Taratep T.', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 10 },
+  { id: '11389723', name: 'Sunisa N.', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
   // Team 4 (2)
-  { id: '11121464', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20 },
-  { id: '11359775', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15 },
+  { id: '11121464', name: 'Ruangsak N.', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20 },
+  { id: '11359775', name: 'Thosathep P.', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15 },
 ];
 
 export const EMPLOYEE_ID_SET = new Set<string>(EMPLOYEES.map((e) => e.id));
+
+export const EMPLOYEE_NAME_BY_ID: Record<string, string> = Object.fromEntries(
+  EMPLOYEES.map((e) => [e.id, e.name])
+);
 
 export type NotifiableTeamName = 'Team 1' | 'Team 2' | 'Team 3' | 'Team 4';
 

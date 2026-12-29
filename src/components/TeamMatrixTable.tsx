@@ -68,8 +68,8 @@ export function TeamMatrixTable({
     >
       <thead>
         <tr className="text-slate-600">
-          <th className="sticky top-0 left-0 z-30 bg-slate-50 sticky-col-shadow text-left px-2.5 sm:px-3 py-2.5 min-w-[105px] sm:min-w-[140px] font-semibold border-r border-b border-slate-200">
-            รหัสพนักงาน
+          <th className="sticky top-0 left-0 z-30 bg-slate-50 sticky-col-shadow text-left px-2.5 sm:px-3 py-2.5 min-w-[118px] sm:min-w-[144px] font-semibold border-r border-b border-slate-200">
+            พนักงาน
           </th>
           <th
             className="sticky top-0 z-20 text-center px-1.5 sm:px-2 py-2.5 min-w-[52px] sm:min-w-[60px] font-semibold border-r border-b border-slate-200 bg-slate-50"
@@ -154,11 +154,11 @@ export function TeamMatrixTable({
               return (
                 <tr key={emp.id} className={`${rowBg} transition-colors`}>
                   <td
-                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-2 border-r border-slate-200 ${idBorderY}`}
+                    className={`sticky left-0 z-10 ${stickyBg} sticky-col-shadow px-2.5 sm:px-3 py-1.5 border-r border-slate-200 ${idBorderY}`}
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 leading-tight">
                       <span
-                        className={`font-mono font-bold text-xs ${
+                        className={`font-mono font-bold text-xs tabular-nums ${
                           isMe ? 'text-brand-950' : 'text-slate-800'
                         }`}
                       >
@@ -170,6 +170,13 @@ export function TeamMatrixTable({
                           คุณ
                         </span>
                       )}
+                    </div>
+                    <div
+                      className={`text-[11px] leading-tight truncate mt-0.5 ${
+                        isMe ? 'text-brand-800 font-semibold' : 'text-slate-500 font-medium'
+                      }`}
+                    >
+                      {emp.name}
                     </div>
                   </td>
 
