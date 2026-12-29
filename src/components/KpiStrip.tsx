@@ -61,8 +61,11 @@ export function KpiStrip({
           </div>
         </div>
 
-        {/* Card 3: Peak Daily Off Count */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm">
+        {/* Card 3: Peak Daily Off Count (excludes Training T) */}
+        <div
+          title="ไม่นับวันอบรม (T)"
+          className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm"
+        >
           <div className="text-xs font-medium text-slate-500 leading-normal truncate">
             หยุดสูงสุด/วัน
           </div>

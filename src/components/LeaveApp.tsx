@@ -13,6 +13,7 @@ import type {
   ToastMessage,
 } from '@/types/leave';
 import {
+  APP_VERSION,
   AUTH_STORAGE_KEY,
   BOT_HOLIDAYS_2027,
   EMPLOYEES,
@@ -713,6 +714,15 @@ export function LeaveApp() {
           />
         )}
       </main>
+
+      <footer className="max-w-[1600px] w-full mx-auto px-3 sm:px-6 pb-3 pt-0.5 flex justify-end">
+        <span
+          id="appVersionLabel"
+          className="text-[11px] font-mono tabular-nums text-slate-400/80 select-none leading-normal"
+        >
+          v{APP_VERSION}
+        </span>
+      </footer>
 
       <LeavePopover
         target={popoverTarget}

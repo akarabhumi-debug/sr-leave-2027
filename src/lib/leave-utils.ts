@@ -223,19 +223,26 @@ export function computeMonthKpi(
     }
     workingDaysCount++;
     let dayCount = 0;
+    let peakOffCount = 0;
     for (const emp of empList) {
       const entry = leaveData[emp.id]?.[dStr];
       if (entry) {
         dayCount++;
         monthLeaves += durationWeight(entry.duration);
+        const effectiveType = isBlockLeaveRemark(entry.remark)
+          ? 'V'
+          : entry.type;
+        if (effectiveType !== 'T') {
+          peakOffCount++;
+        }
       }
     }
     if (dayCount === 0) {
       const dow = new Date(YEAR, monthIdx, d).getDay();
       zeroLeaveDays.push({ day: d, dow, dateStr: dStr });
     }
-    if (dayCount > peakDayCount) {
-      peakDayCount = dayCount;
+    if (peakOffCount > peakDayCount) {
+      peakDayCount = peakOffCount;
       peakDayLabel = `${d} ${MONTHS_SHORT_TH[monthIdx]}`;
     }
   }
