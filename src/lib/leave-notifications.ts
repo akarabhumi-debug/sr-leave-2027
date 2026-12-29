@@ -361,34 +361,33 @@ export async function fetchAllLeaves2027FromFirestore(): Promise<
   const cfg = getFirestoreRestBase();
   if (!cfg) return [];
 
+  const endpoint = `${cfg.baseUrl}:runQuery?key=${encodeURIComponent(cfg.apiKey)}`;
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: LEAVE_COLLECTION_NAME }],
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(
+      `Firestore runQuery (all) failed (${res.status}): ${errText.slice(0, 200)}`
+    );
+  }
+
+  const rows = (await res.json()) as Array<{
+    document?: { fields?: FirestoreDocFields };
+  }>;
+
   const entries: NotificationLeaveEntry[] = [];
-  let pageToken = '';
-
-  for (let page = 0; page < 20; page += 1) {
-    const qs = new URLSearchParams({
-      key: cfg.apiKey,
-      pageSize: '300',
-    });
-    if (pageToken) qs.set('pageToken', pageToken);
-
-    const url = `${cfg.baseUrl}/${LEAVE_COLLECTION_NAME}?${qs.toString()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) {
-      throw new Error(`Firestore list failed (${res.status})`);
-    }
-
-    const data = (await res.json()) as {
-      documents?: Array<{ fields?: FirestoreDocFields }>;
-      nextPageToken?: string;
-    };
-
-    for (const doc of data.documents ?? []) {
-      const parsed = parseFirestoreDoc(doc.fields);
-      if (parsed) entries.push(parsed);
-    }
-
-    if (!data.nextPageToken) break;
-    pageToken = data.nextPageToken;
+  for (const row of rows) {
+    const parsed = parseFirestoreDoc(row.document?.fields);
+    if (parsed) entries.push(parsed);
   }
 
   return entries;
