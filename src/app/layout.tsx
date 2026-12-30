@@ -15,14 +15,19 @@ export const metadata: Metadata = {
     'ระบบบันทึกและวางแผนวันลาประจำปี 2027 สำหรับทีม System Resolution (17 คน) พร้อมวันหยุด BOT 2027 และตัวติดตามกฎ 50% ครึ่งปีแรก',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var k='sr_leave_record_2027_theme';var s=localStorage.getItem(k);var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th">
-      <body className="font-sans bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+    <html lang="th" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="font-sans bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-150">
         {children}
       </body>
     </html>

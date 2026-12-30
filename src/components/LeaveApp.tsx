@@ -19,6 +19,7 @@ import {
   EMPLOYEES,
   getTeamLeadForMember,
   MAX_REMARK_LENGTH,
+  THEME_STORAGE_KEY,
   YEAR,
 } from '@/constants/leaveConfig';
 import {
@@ -54,6 +55,7 @@ export function LeaveApp() {
   const [leaveData, setLeaveData] = useState<LeaveDataMap>({});
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [loadingData, setLoadingData] = useState(isFirebaseConfigured);
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>(
     isFirebaseConfigured ? 'connecting' : 'unconfigured'
@@ -84,6 +86,24 @@ export function LeaveApp() {
     },
     []
   );
+
+  // Sync dark mode state with document class initialized in RootLayout
+  useEffect(() => {
+    setIsDarkMode(document.documentElement.classList.contains('dark'));
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  }, []);
 
   // Restore logged-in 8-digit Employee ID session from localStorage
   useEffect(() => {
@@ -560,6 +580,8 @@ export function LeaveApp() {
         currentMonth={currentMonth}
         teamFilter={teamFilter}
         realtimeStatus={realtimeStatus}
+        isDarkMode={isDarkMode}
+        onToggleTheme={handleToggleTheme}
         onLogout={handleLogout}
         onOpenRangeModal={() => {
           if (!currentUserId) return;
@@ -580,7 +602,7 @@ export function LeaveApp() {
 
       <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-5 space-y-3.5 sm:space-y-4">
         {loadingData && (
-          <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 text-xs leading-relaxed text-slate-600 flex items-center gap-2.5 shadow-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 px-4 py-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 flex items-center gap-2.5 shadow-sm">
             <span className="w-2.5 h-2.5 rounded-full bg-brand-500 animate-ping shrink-0" />
             <span>กำลังซิงค์ข้อมูลวันลาประจำปี 2027...</span>
           </div>
@@ -602,12 +624,12 @@ export function LeaveApp() {
         {currentTab === 'calendar' && (
           <section
             id="calendarView"
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden"
+            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden"
           >
-            <div className="px-3 sm:px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs leading-normal text-slate-600">
+            <div className="px-3 sm:px-4 py-2.5 bg-slate-50/80 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs leading-normal text-slate-600 dark:text-slate-300">
               {/* Mobile View Switcher (< md) */}
               <div className="flex md:hidden items-center justify-between w-full gap-2">
-                <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-200/80 w-full">
+                <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 w-full">
                   <button
                     id="mobModeGridBtn"
                     type="button"
@@ -617,8 +639,8 @@ export function LeaveApp() {
                     }}
                     className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                       mobileCalendarMode === 'grid'
-                        ? 'bg-white text-brand-800 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-brand-800 dark:text-brand-300 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     ปฏิทินของฉัน
@@ -632,8 +654,8 @@ export function LeaveApp() {
                     }}
                     className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold leading-normal transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 ${
                       mobileCalendarMode === 'matrix'
-                        ? 'bg-white text-brand-800 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-900 text-brand-800 dark:text-brand-300 shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     ตารางทั้งทีม
@@ -643,12 +665,12 @@ export function LeaveApp() {
 
               {/* Desktop Badge (md+) */}
               <div className="hidden md:flex items-center gap-2.5">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-brand-100 text-brand-800">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold leading-normal bg-brand-100 dark:bg-brand-400/15 text-brand-800 dark:text-brand-300">
                   ตารางวันลารายเดือน 2027
                 </span>
               </div>
 
-              <span className="hidden md:inline-flex items-center gap-1.5 text-xs leading-normal text-slate-500">
+              <span className="hidden md:inline-flex items-center gap-1.5 text-xs leading-normal text-slate-500 dark:text-slate-400">
                 <span
                   className={`w-2 h-2 rounded-full ${
                     realtimeStatus === 'live'
@@ -657,7 +679,7 @@ export function LeaveApp() {
                         ? 'bg-amber-400 animate-pulse'
                         : realtimeStatus === 'offline'
                           ? 'bg-rose-400'
-                          : 'bg-slate-300'
+                          : 'bg-slate-300 dark:bg-slate-600'
                   }`}
                 />
                 {realtimeStatus === 'live'
@@ -720,7 +742,7 @@ export function LeaveApp() {
           type="button"
           onClick={() => setChangelogOpen(true)}
           title="ดูประวัติการอัปเดต (Changelog)"
-          className="text-[11px] font-mono tabular-nums text-slate-400/80 hover:text-slate-600 transition-colors px-1.5 py-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 leading-normal"
+          className="text-[11px] font-mono tabular-nums text-slate-400/80 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors px-1.5 py-0.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50 leading-normal"
         >
           v{APP_VERSION}
         </button>

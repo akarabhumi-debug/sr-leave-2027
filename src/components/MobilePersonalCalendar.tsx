@@ -27,6 +27,7 @@ import {
   pad2,
   toDateStr,
 } from '@/lib/leave-utils';
+import { BirthdayCakeGIcon } from '@/components/BirthdayCakeGIcon';
 
 interface MobilePersonalCalendarProps {
   allEmployees: Employee[];
@@ -103,16 +104,16 @@ export function MobilePersonalCalendar({
     <div id="mobileCalendarWrapper" className="md:hidden p-3 space-y-4">
       {/* Logged-in User Quick Status Card */}
       {myEmp && myStats && (
-        <div className="rounded-2xl bg-brand-50/90 border border-brand-200 p-3.5 flex items-center justify-between gap-2">
+        <div className="rounded-2xl bg-brand-50/90 dark:bg-brand-400/10 border border-brand-200 dark:border-brand-400/30 p-3.5 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-xs text-brand-700 font-medium leading-normal">
+            <div className="text-xs text-brand-700 dark:text-brand-300 font-medium leading-normal">
               แตะที่วันทำงานเพื่อลง/แก้ไขวันลา
             </div>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="text-sm font-bold text-brand-950 font-mono tabular-nums">
+              <span className="text-sm font-bold text-brand-950 dark:text-brand-100 font-mono tabular-nums">
                 {myEmp.id}
               </span>
-              <span className="text-xs font-semibold text-brand-900 truncate">
+              <span className="text-xs font-semibold text-brand-900 dark:text-brand-200 truncate">
                 {myEmp.name}
               </span>
               <span
@@ -128,8 +129,8 @@ export function MobilePersonalCalendar({
             <div
               className={`text-[11px] leading-normal ${
                 myStats.restV < 0
-                  ? 'text-red-600 font-bold'
-                  : 'text-brand-700 font-medium'
+                  ? 'text-red-600 dark:text-rose-400 font-bold'
+                  : 'text-brand-700 dark:text-brand-300 font-medium'
               }`}
             >
               พักร้อนคงเหลือ
@@ -137,16 +138,16 @@ export function MobilePersonalCalendar({
             <div
               className={`text-lg tabular-nums leading-snug ${
                 myStats.restV < 0
-                  ? 'font-extrabold text-red-600'
-                  : 'font-bold text-emerald-700'
+                  ? 'font-extrabold text-red-600 dark:text-rose-400'
+                  : 'font-bold text-emerald-700 dark:text-emerald-400'
               }`}
             >
               {formatDayCount(myStats.restV)}
               <span
                 className={`text-xs ${
                   myStats.restV < 0
-                    ? 'font-bold text-red-500'
-                    : 'font-normal text-slate-500'
+                    ? 'font-bold text-red-500 dark:text-rose-400'
+                    : 'font-normal text-slate-500 dark:text-slate-400'
                 }`}
               >
                 /{myStats.eligible} วัน
@@ -164,10 +165,10 @@ export function MobilePersonalCalendar({
               key={dLabel}
               className={`py-1 ${
                 idx === 0
-                  ? 'text-rose-500'
+                  ? 'text-rose-500 dark:text-rose-400'
                   : idx === 6
-                    ? 'text-slate-500'
-                    : 'text-slate-600'
+                    ? 'text-slate-500 dark:text-slate-400'
+                    : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               {dLabel}
@@ -177,7 +178,7 @@ export function MobilePersonalCalendar({
 
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: firstDow }, (_, idx) => (
-            <div key={`pad-${idx}`} className="h-16 rounded-xl bg-slate-50/50" />
+            <div key={`pad-${idx}`} className="h-16 rounded-xl bg-slate-50/50 dark:bg-slate-800/30" />
           ))}
 
           {Array.from({ length: totalDays }, (_, idx) => {
@@ -194,13 +195,13 @@ export function MobilePersonalCalendar({
               return (
                 <div
                   key={d}
-                  className="h-16 rounded-xl bg-rose-50 border border-rose-200/80 p-1.5 flex flex-col items-center justify-between"
+                  className="h-16 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/70 p-1.5 flex flex-col items-center justify-between"
                   title={holiday}
                 >
-                  <span className="text-xs font-bold tabular-nums text-rose-600 leading-snug">
+                  <span className="text-xs font-bold tabular-nums text-rose-600 dark:text-rose-300 leading-snug">
                     {d}
                   </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 leading-normal">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/80 text-rose-600 dark:text-rose-200 leading-normal">
                     BOT
                   </span>
                 </div>
@@ -211,9 +212,9 @@ export function MobilePersonalCalendar({
               return (
                 <div
                   key={d}
-                  className="h-16 rounded-xl bg-slate-100/80 border border-slate-200/50 p-1.5 flex flex-col items-center justify-start"
+                  className="h-16 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-800 p-1.5 flex flex-col items-center justify-start"
                 >
-                  <span className="text-xs font-medium tabular-nums text-slate-400 leading-snug">
+                  <span className="text-xs font-medium tabular-nums text-slate-400 dark:text-slate-500 leading-snug">
                     {d}
                   </span>
                 </div>
@@ -227,7 +228,7 @@ export function MobilePersonalCalendar({
             const cellBg =
               myEntry && display
                 ? `${display.bg} ${display.border}`
-                : 'bg-white border-slate-200 hover:border-brand-400 active:bg-brand-50';
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700/90 hover:border-brand-400 dark:hover:border-brand-400 active:bg-brand-50 dark:active:bg-brand-400/15';
 
             return (
               <button
@@ -246,27 +247,34 @@ export function MobilePersonalCalendar({
               >
                 <span
                   className={`text-xs font-bold tabular-nums ${
-                    myEntry && display ? display.text : 'text-slate-700'
+                    myEntry && display ? display.text : 'text-slate-700 dark:text-slate-200'
                   } leading-snug`}
                 >
                   {d}
                 </span>
                 {myEntry && display ? (
-                  <span
-                    className={`text-[11px] font-extrabold ${display.text} leading-snug`}
-                  >
-                    {display.code}
-                    {halfTag}
-                  </span>
+                  display.isBirthday ? (
+                    <BirthdayCakeGIcon
+                      halfTag={halfTag}
+                      className="w-7 h-5"
+                    />
+                  ) : (
+                    <span
+                      className={`text-[11px] font-extrabold ${display.text} leading-snug`}
+                    >
+                      {display.code}
+                      {halfTag}
+                    </span>
+                  )
                 ) : (
-                  <span className="text-[10px] text-slate-300 leading-snug">
+                  <span className="text-[10px] text-slate-300 dark:text-slate-600 leading-snug">
                     -
                   </span>
                 )}
                 <span
                   className={`text-[10px] leading-snug ${
                     teamOffCount > 0
-                      ? 'text-brand-700 font-semibold'
+                      ? 'text-brand-700 dark:text-brand-300 font-semibold'
                       : 'text-transparent'
                   }`}
                 >
@@ -279,18 +287,18 @@ export function MobilePersonalCalendar({
       </div>
 
       {/* Team Leave List for This Month (Grouped by Date) */}
-      <div className="pt-2 border-t border-slate-100">
+      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-bold text-slate-800">
+          <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100">
             รายการวันลา{teamScopeText} ({MONTHS_TH[currentMonth]} {YEAR})
           </h3>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
             {leaveActiveDaysCount} วันที่มีคนลา
           </span>
         </div>
 
         {activeDays.length === 0 ? (
-          <div className="text-center py-5 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <div className="text-center py-5 text-xs text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
             ยังไม่มีรายการวันลาในเดือนนี้
           </div>
         ) : (
@@ -304,19 +312,19 @@ export function MobilePersonalCalendar({
               return (
                 <div
                   key={d}
-                  className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5"
+                  className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 p-2.5"
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {DAYS_SHORT_TH[dow]} {d} {MONTHS_SHORT_TH[currentMonth]}{' '}
                       {YEAR}
                     </span>
                     {leaveOffCount > 0 ? (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-400/20 text-brand-800 dark:text-brand-300">
                         {leaveOffCount} คน
                       </span>
                     ) : (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300">
                         อบรม
                       </span>
                     )}
@@ -331,6 +339,7 @@ export function MobilePersonalCalendar({
                       const isMe = empId === currentUserId;
                       const durLabel =
                         entry.duration === 'FULL' ? '' : ` (${entry.duration})`;
+                      const halfTag = entry.duration === 'FULL' ? '' : '.5';
 
                       return (
                         <span
@@ -348,10 +357,20 @@ export function MobilePersonalCalendar({
                           <span className="text-[9px] opacity-75">
                             ({tMeta.label})
                           </span>
-                          <span className="font-bold">
-                            {itemDisplay.code}
-                            {durLabel}
-                          </span>
+                          {itemDisplay.isBirthday ? (
+                            <span className="inline-flex items-center gap-0.5 font-bold">
+                              <BirthdayCakeGIcon
+                                halfTag={halfTag}
+                                className="w-5 h-4 shrink-0"
+                              />
+                              {durLabel && <span>{durLabel}</span>}
+                            </span>
+                          ) : (
+                            <span className="font-bold">
+                              {itemDisplay.code}
+                              {durLabel}
+                            </span>
+                          )}
                         </span>
                       );
                     })}
@@ -364,8 +383,8 @@ export function MobilePersonalCalendar({
 
         {/* BOT Holidays in this month */}
         {monthHolidays.length > 0 && (
-          <div className="mt-3 pt-2.5 border-t border-slate-100">
-            <div className="text-[11px] font-bold text-rose-700 mb-1.5">
+          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+            <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300 mb-1.5">
               วันหยุด BOT ประจำเดือน{MONTHS_TH[currentMonth]}
             </div>
             <div className="space-y-1">
@@ -374,7 +393,7 @@ export function MobilePersonalCalendar({
                 return (
                   <div
                     key={dt}
-                    className="text-[11px] text-rose-700 bg-rose-50/70 border border-rose-100 rounded-lg px-2.5 py-1.5"
+                    className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/70 dark:bg-rose-950/45 border border-rose-100 dark:border-rose-900/70 rounded-lg px-2.5 py-1.5"
                   >
                     <span className="font-bold">
                       {dNum} {MONTHS_SHORT_TH[currentMonth]}:

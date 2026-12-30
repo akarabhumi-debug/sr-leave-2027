@@ -8,6 +8,10 @@ body {
   overflow-x: clip;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 /* Custom subtle scrollbars for matrix table */
 .table-scroll {
   -webkit-overflow-scrolling: touch;
@@ -27,6 +31,15 @@ body {
 .table-scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+.dark .table-scroll::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+.dark .table-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+.dark .table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
 
 /* Hide scrollbar for horizontal mobile chips */
 .no-scrollbar::-webkit-scrollbar {
@@ -41,10 +54,17 @@ body {
 .sticky-col-shadow {
   box-shadow: 4px 0 10px -4px rgba(15, 23, 42, 0.08);
 }
+.dark .sticky-col-shadow {
+  box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.5);
+}
 
 /* Cell hover effect (only for logged-in employee row) */
 .day-cell.editable-cell:hover {
   background-color: #ffe875;
+  cursor: pointer;
+}
+.dark .day-cell.editable-cell:hover {
+  background-color: rgba(255, 212, 0, 0.28);
   cursor: pointer;
 }
 .day-cell.readonly-cell {

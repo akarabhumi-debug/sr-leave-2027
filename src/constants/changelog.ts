@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.4',
+    date: '30 ธ.ค. 2026',
+    highlights: [
+      'เพิ่ม Dark Mode พร้อมปุ่มสลับโหมดสว่าง/มืดบนแถบด้านบน และจำค่าที่เลือกไว้ในเบราว์เซอร์อัตโนมัติ',
+    ],
+  },
+  {
     version: '1.3',
     date: '29 ธ.ค. 2026',
     highlights: [

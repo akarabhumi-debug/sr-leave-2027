@@ -7,8 +7,9 @@ import type {
 
 export const YEAR = 2027;
 // Increment by +0.1 on every subsequent change until instructed otherwise
-export const APP_VERSION = '1.3';
+export const APP_VERSION = '1.4';
 export const AUTH_STORAGE_KEY = 'sr_leave_record_2027_current_user';
+export const THEME_STORAGE_KEY = 'sr_leave_record_2027_theme';
 export const LEAVE_COLLECTION_NAME = 'leave_entries_2027';
 export const MAX_REMARK_LENGTH = 200;
 
@@ -71,9 +72,9 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
     label: 'Vacation (พักร้อน)',
     shortTh: 'พักร้อน',
     optionLabel: 'V — ลาพักร้อน (Vacation)',
-    bg: 'bg-emerald-100',
-    text: 'text-emerald-800',
-    border: 'border-emerald-300',
+    bg: 'bg-emerald-100 dark:bg-emerald-950/80',
+    text: 'text-emerald-800 dark:text-emerald-300',
+    border: 'border-emerald-300 dark:border-emerald-700/80',
     active: 'bg-emerald-600 text-white border-emerald-600',
   },
   S: {
@@ -81,9 +82,9 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
     label: 'Sick (ลาป่วย)',
     shortTh: 'ป่วย',
     optionLabel: 'S — ลาป่วย (Sick)',
-    bg: 'bg-sky-100',
-    text: 'text-sky-800',
-    border: 'border-sky-300',
+    bg: 'bg-sky-100 dark:bg-sky-950/80',
+    text: 'text-sky-800 dark:text-sky-300',
+    border: 'border-sky-300 dark:border-sky-700/80',
     active: 'bg-sky-600 text-white border-sky-600',
   },
   G: {
@@ -91,9 +92,9 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
     label: 'Personal (ลากิจ)',
     shortTh: 'ลากิจ',
     optionLabel: 'G — ลากิจ (Personal)',
-    bg: 'bg-orange-100',
-    text: 'text-orange-800',
-    border: 'border-orange-300',
+    bg: 'bg-orange-100 dark:bg-orange-950/80',
+    text: 'text-orange-800 dark:text-orange-300',
+    border: 'border-orange-300 dark:border-orange-700/80',
     active: 'bg-orange-500 text-white border-orange-500',
   },
   T: {
@@ -101,9 +102,9 @@ export const LEAVE_TYPES: Record<LeaveType, LeaveTypeMeta> = {
     label: 'Training (อบรม)',
     shortTh: 'อบรม',
     optionLabel: 'T — อบรม (Training)',
-    bg: 'bg-purple-100',
-    text: 'text-purple-800',
-    border: 'border-purple-300',
+    bg: 'bg-purple-100 dark:bg-purple-950/80',
+    text: 'text-purple-800 dark:text-purple-300',
+    border: 'border-purple-300 dark:border-purple-700/80',
     active: 'bg-purple-600 text-white border-purple-600',
   },
 };
@@ -126,33 +127,33 @@ export interface TeamMeta {
 export const TEAM_META: Record<TeamName, TeamMeta> = {
   Lead: {
     label: 'Lead',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    rowBg: 'bg-blue-50/70',
-    dot: 'bg-blue-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-800/80',
+    rowBg: 'bg-blue-50/70 dark:bg-blue-950/35',
+    dot: 'bg-blue-500 dark:bg-blue-400',
   },
   'Team 1': {
     label: 'Team 1',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    rowBg: 'bg-blue-50/70',
-    dot: 'bg-blue-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-800/80',
+    rowBg: 'bg-blue-50/70 dark:bg-blue-950/35',
+    dot: 'bg-blue-500 dark:bg-blue-400',
   },
   'Team 2': {
     label: 'Team 2',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    rowBg: 'bg-blue-50/70',
-    dot: 'bg-blue-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-800/80',
+    rowBg: 'bg-blue-50/70 dark:bg-blue-950/35',
+    dot: 'bg-blue-500 dark:bg-blue-400',
   },
   'Team 3': {
     label: 'Team 3',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    rowBg: 'bg-blue-50/70',
-    dot: 'bg-blue-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-800/80',
+    rowBg: 'bg-blue-50/70 dark:bg-blue-950/35',
+    dot: 'bg-blue-500 dark:bg-blue-400',
   },
   'Team 4': {
     label: 'Team 4',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    rowBg: 'bg-blue-50/70',
-    dot: 'bg-blue-500',
+    badge: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/80 dark:text-blue-200 dark:border-blue-800/80',
+    rowBg: 'bg-blue-50/70 dark:bg-blue-950/35',
+    dot: 'bg-blue-500 dark:bg-blue-400',
   },
 };
 

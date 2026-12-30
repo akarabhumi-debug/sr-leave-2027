@@ -70,6 +70,31 @@ export function applyBlockLeaveToggleToRemark(
 }
 
 /**
+ * Matches leave remarks indicating Birthday leave (e.g. "birthday", "bd",
+ * "bday", "hbd", "วันเกิด", "เบิร์ดเดย์").
+ */
+export function isBirthdayRemark(remark?: string | null): boolean {
+  if (!remark) return false;
+  return (
+    /\b(birthday|b-?day|hbd|bd)\b/i.test(remark) ||
+    /วันเกิด|เบิร์ดเดย์|เบิร์ธเดย์/.test(remark)
+  );
+}
+
+/**
+ * Returns true when Personal Leave (G) has a birthday-related remark
+ * (excluding Block Leave remarks).
+ */
+export function isBirthdayLeave(
+  type: LeaveType,
+  remark?: string | null
+): boolean {
+  return (
+    type === 'G' && !isBlockLeaveRemark(remark) && isBirthdayRemark(remark)
+  );
+}
+
+/**
  * Display code for leave cells, lists, and Excel exports:
  * returns "VB" when remark indicates Block Leave.
  */
@@ -89,14 +114,26 @@ export function getLeaveDisplayStyle(
   bg: string;
   text: string;
   border: string;
+  isBirthday: boolean;
 } {
   if (isBlockLeaveRemark(remark)) {
     return {
       code: 'VB',
       label: 'Block Leave (VB)',
-      bg: 'bg-emerald-200',
-      text: 'text-emerald-900',
-      border: 'border-emerald-400',
+      bg: 'bg-emerald-200 dark:bg-emerald-900/90',
+      text: 'text-emerald-900 dark:text-emerald-200',
+      border: 'border-emerald-400 dark:border-emerald-600/80',
+      isBirthday: false,
+    };
+  }
+  if (isBirthdayLeave(type, remark)) {
+    return {
+      code: 'G',
+      label: LEAVE_TYPES.G.label,
+      bg: 'bg-orange-100 dark:bg-orange-950/75',
+      text: 'text-orange-800 dark:text-orange-200',
+      border: 'border-orange-300 dark:border-orange-600/80',
+      isBirthday: true,
     };
   }
   const meta = LEAVE_TYPES[type] ?? LEAVE_TYPES.V;
@@ -106,6 +143,7 @@ export function getLeaveDisplayStyle(
     bg: meta.bg,
     text: meta.text,
     border: meta.border,
+    isBirthday: false,
   };
 }
 
