@@ -19,6 +19,8 @@ export interface Employee {
   team_order: number;
   sort_order: number;
   quota_2027: number;
+  birthMonth: number;
+  birthDay: number;
 }
 
 export type BotHolidayMap = Record<string, string>;

@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.5',
+    date: '30 ธ.ค. 2026',
+    highlights: [
+      'แทนที่การ์ด KPI "พนักงานทั้งหมด" ด้วยการ์ดวันเกิดประจำเดือน แสดงรายชื่อและวันที่เกิดของสมาชิกในเดือนที่เลือกทันที (รองรับตัวกรองทีม, Light/Dark Mode และหน้าจอมือถือ)',
+    ],
+  },
+  {
     version: '1.4',
     date: '30 ธ.ค. 2026',
     highlights: [

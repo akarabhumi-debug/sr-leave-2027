@@ -7,7 +7,7 @@ import type {
 
 export const YEAR = 2027;
 // Increment by +0.1 on every subsequent change until instructed otherwise
-export const APP_VERSION = '1.4';
+export const APP_VERSION = '1.5';
 export const AUTH_STORAGE_KEY = 'sr_leave_record_2027_current_user';
 export const THEME_STORAGE_KEY = 'sr_leave_record_2027_theme';
 export const LEAVE_COLLECTION_NAME = 'leave_entries_2027';
@@ -160,27 +160,27 @@ export const TEAM_META: Record<TeamName, TeamMeta> = {
 // Exact 17-member roster (ordered top-to-bottom by team)
 export const EMPLOYEES: Employee[] = [
   // Lead (1)
-  { id: '11148780', name: 'Kridsada R.', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20 },
+  { id: '11148780', name: 'Kridsada R.', team: 'Lead', team_order: 0, sort_order: 1, quota_2027: 20, birthMonth: 7, birthDay: 8 },
   // Team 1 (5)
-  { id: '11210754', name: 'Woramon P.', team: 'Team 1', team_order: 1, sort_order: 2, quota_2027: 15 },
-  { id: '11284338', name: 'Pavena Y.', team: 'Team 1', team_order: 1, sort_order: 3, quota_2027: 15 },
-  { id: '11314408', name: 'Akarabhumi K.', team: 'Team 1', team_order: 1, sort_order: 4, quota_2027: 15 },
-  { id: '30002582', name: 'Anucha S.', team: 'Team 1', team_order: 1, sort_order: 5, quota_2027: 20 },
-  { id: '11451796', name: 'Kannika L.', team: 'Team 1', team_order: 1, sort_order: 6, quota_2027: 10 },
+  { id: '11210754', name: 'Woramon P.', team: 'Team 1', team_order: 1, sort_order: 2, quota_2027: 15, birthMonth: 11, birthDay: 30 },
+  { id: '11284338', name: 'Pavena Y.', team: 'Team 1', team_order: 1, sort_order: 3, quota_2027: 15, birthMonth: 9, birthDay: 9 },
+  { id: '11314408', name: 'Akarabhumi K.', team: 'Team 1', team_order: 1, sort_order: 4, quota_2027: 15, birthMonth: 10, birthDay: 8 },
+  { id: '30002582', name: 'Anucha S.', team: 'Team 1', team_order: 1, sort_order: 5, quota_2027: 20, birthMonth: 11, birthDay: 5 },
+  { id: '11451796', name: 'Kannika L.', team: 'Team 1', team_order: 1, sort_order: 6, quota_2027: 10, birthMonth: 6, birthDay: 9 },
   // Team 2 (4)
-  { id: '30003468', name: 'Sittiroj K.', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20 },
-  { id: '11272085', name: 'Panida T.', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 15 },
-  { id: '30001207', name: 'Naraphat S.', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 20 },
-  { id: '11272804', name: 'Rattana M.', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15 },
+  { id: '30003468', name: 'Sittiroj K.', team: 'Team 2', team_order: 2, sort_order: 7, quota_2027: 20, birthMonth: 1, birthDay: 4 },
+  { id: '11272085', name: 'Panida T.', team: 'Team 2', team_order: 2, sort_order: 8, quota_2027: 15, birthMonth: 8, birthDay: 6 },
+  { id: '30001207', name: 'Naraphat S.', team: 'Team 2', team_order: 2, sort_order: 9, quota_2027: 20, birthMonth: 4, birthDay: 24 },
+  { id: '11272804', name: 'Rattana M.', team: 'Team 2', team_order: 2, sort_order: 10, quota_2027: 15, birthMonth: 11, birthDay: 25 },
   // Team 3 (5)
-  { id: '30001015', name: 'Vanida P.', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20 },
-  { id: '11329034', name: 'Natta N.', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 15 },
-  { id: '11337557', name: 'Wanna W.', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15 },
-  { id: '11449774', name: 'Taratep T.', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 10 },
-  { id: '11389723', name: 'Sunisa N.', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15 },
+  { id: '30001015', name: 'Vanida P.', team: 'Team 3', team_order: 3, sort_order: 11, quota_2027: 20, birthMonth: 5, birthDay: 23 },
+  { id: '11329034', name: 'Natta N.', team: 'Team 3', team_order: 3, sort_order: 12, quota_2027: 15, birthMonth: 7, birthDay: 15 },
+  { id: '11337557', name: 'Wanna W.', team: 'Team 3', team_order: 3, sort_order: 13, quota_2027: 15, birthMonth: 1, birthDay: 19 },
+  { id: '11449774', name: 'Taratep T.', team: 'Team 3', team_order: 3, sort_order: 14, quota_2027: 10, birthMonth: 1, birthDay: 2 },
+  { id: '11389723', name: 'Sunisa N.', team: 'Team 3', team_order: 3, sort_order: 15, quota_2027: 15, birthMonth: 8, birthDay: 6 },
   // Team 4 (2)
-  { id: '11121464', name: 'Ruangsak N.', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20 },
-  { id: '11359775', name: 'Thosathep P.', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15 },
+  { id: '11121464', name: 'Ruangsak N.', team: 'Team 4', team_order: 4, sort_order: 16, quota_2027: 20, birthMonth: 3, birthDay: 2 },
+  { id: '11359775', name: 'Thosathep P.', team: 'Team 4', team_order: 4, sort_order: 17, quota_2027: 15, birthMonth: 6, birthDay: 7 },
 ];
 
 export const EMPLOYEE_ID_SET = new Set<string>(EMPLOYEES.map((e) => e.id));
