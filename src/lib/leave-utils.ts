@@ -38,6 +38,19 @@ export const formatDayCount = (n: number): string =>
   n % 1 === 0 ? String(n) : n.toFixed(1);
 
 /**
+ * Returns the default 0-based month index for the YEAR (2027) calendar:
+ * - Before YEAR: 0 (January)
+ * - During YEAR: real current month (0–11)
+ * - After YEAR: 11 (December)
+ */
+export function getDefaultMonthIndex(now: Date = new Date()): number {
+  const currentYear = now.getFullYear();
+  if (currentYear < YEAR) return 0;
+  if (currentYear > YEAR) return 11;
+  return now.getMonth();
+}
+
+/**
  * Matches leave remarks indicating Block Leave (e.g. "block leave",
  * "Block Leave", "block-leave", "blockleave").
  */

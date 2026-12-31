@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.6',
+    date: '31 ธ.ค. 2026',
+    highlights: [
+      'ตั้งค่าเดือนเริ่มต้นอัตโนมัติตามเดือนปัจจุบันจริงในปี 2027 (ก่อนปี 2027 เปิดเดือนมกราคม 2027 และหลังปี 2027 เปิดเดือนธันวาคม 2027)',
+    ],
+  },
+  {
     version: '1.5',
     date: '30 ธ.ค. 2026',
     highlights: [

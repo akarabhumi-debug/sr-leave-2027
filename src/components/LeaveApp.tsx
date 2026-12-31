@@ -24,6 +24,7 @@ import {
 } from '@/constants/leaveConfig';
 import {
   computeMonthKpi,
+  getDefaultMonthIndex,
   getFilteredEmployees,
   getHolidayName,
   isBlockLeaveRemark,
@@ -105,8 +106,9 @@ export function LeaveApp() {
     });
   }, []);
 
-  // Restore logged-in 8-digit Employee ID session from localStorage
+  // Restore logged-in 8-digit Employee ID session & set initial real-time month
   useEffect(() => {
+    setCurrentMonth(getDefaultMonthIndex());
     try {
       const savedId = window.localStorage.getItem(AUTH_STORAGE_KEY);
       if (savedId && EMPLOYEES.some((e) => e.id === savedId)) {
