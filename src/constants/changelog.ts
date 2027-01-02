@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.7',
+    date: '2 ม.ค. 2027',
+    highlights: [
+      'เปลี่ยนไอคอนแอปใหม่เป็นปฏิทิน "2027 LEAVE" พร้อมรองรับการสร้าง Shortcut ครบทุกอุปกรณ์ (iOS Add to Home Screen, Android และ Windows Chrome/Edge Shortcut)',
+    ],
+  },
+  {
     version: '1.6',
     date: '31 ธ.ค. 2026',
     highlights: [
